@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="roster-sync-20261127">
+<html lang="en" data-build="roster-sync-open-20261127">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -648,22 +648,6 @@
     .sync-bar.offline .sync-dot { background: #7a6a58; }
     .sync-bar.error .sync-dot { background: var(--danger); }
     #sync-label { flex: 1 1 180px; color: var(--ink); }
-    #btn-race-code {
-      background: var(--forest);
-      color: #fff;
-      border-radius: 999px;
-      padding: 10px 14px;
-      font-weight: 800;
-      min-height: 40px;
-    }
-    #code-error { color: var(--danger); font-weight: 700; min-height: 1.2em; margin: 8px 0; }
-    #race-code-input {
-      font-size: 1.4rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      font-weight: 800;
-      text-align: center;
-    }
   </style>
 </head>
 <body>
@@ -692,8 +676,7 @@
     </nav>
     <div class="sync-bar" id="sync-bar" data-testid="sync-bar">
       <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
-      <span id="sync-label" data-testid="sync-label">Roster stays on this device until you enter the race code.</span>
-      <button type="button" id="btn-race-code" data-testid="btn-race-code">Enter race code</button>
+      <span id="sync-label" data-testid="sync-label">Connecting to the shared roster…</span>
     </div>
   </header>
 
@@ -816,20 +799,6 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="code-backdrop" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="code-title">
-      <h2 id="code-title">Enter the race code</h2>
-      <p>This shared code lets another device update the same roster. Finish times stay only on the timing device.</p>
-      <label class="field">Race code
-        <input id="race-code-input" data-testid="race-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12">
-      </label>
-      <div id="code-error" data-testid="code-error"></div>
-      <div class="modal-actions">
-        <button type="button" class="btn-ghost" id="race-code-cancel" data-testid="race-code-cancel">Cancel</button>
-        <button type="button" class="btn-primary" id="race-code-save" data-testid="race-code-save">Save and sync</button>
-      </div>
-    </div>
-  </div>
 
   <script>
   (function () {
@@ -2078,16 +2047,9 @@
       if (meta && meta.lastSyncedAt) lastSyncedAt = meta.lastSyncedAt;
     } catch (e) {}
 
-    function getStoredCode() {
-      try { return (localStorage.getItem(CODE_KEY) || "").trim(); }
-      catch (e) { return ""; }
-    }
-
-    function setStoredCode(code) {
-      try {
-        if (code) localStorage.setItem(CODE_KEY, code);
-        else localStorage.removeItem(CODE_KEY);
-      } catch (e) {}
+    function forgetStoredCode() {
+      try { localStorage.removeItem(CODE_KEY); }
+      catch (e) {}
     }
 
     function rememberSyncMeta() {
@@ -2118,8 +2080,7 @@
     }
 
     function authHeaders() {
-      const h = { "X-Race-Code": getStoredCode(), "Accept": "application/json" };
-      return h;
+      return { "Accept": "application/json" };
     }
 
     async function apiGet() {
@@ -2165,8 +2126,6 @@
 
     async function syncOnce(opts) {
       opts = opts || {};
-      const code = getStoredCode();
-      if (!code) return;
       if (syncInFlight) return;
       syncInFlight = true;
       if (opts.push || needsPush) syncState = "pending";
@@ -2174,12 +2133,6 @@
       updateSyncUi();
       try {
         const got = await apiGet();
-        if (got.status === 401) {
-          lastSyncError = "bad-code";
-          syncState = "error";
-          updateSyncUi();
-          return;
-        }
         if (!got.ok) throw new Error("http " + got.status);
         const data = await got.json();
         const incoming = Array.isArray(data.runners) ? data.runners : [];
@@ -2190,12 +2143,6 @@
         refreshRosterViews();
         if (needsPush || opts.push) {
           const posted = await apiPost(payloadRunners());
-          if (posted.status === 401) {
-            lastSyncError = "bad-code";
-            syncState = "error";
-            updateSyncUi();
-            return;
-          }
           if (!posted.ok) throw new Error("http " + posted.status);
           const back = await posted.json();
           mergeRunners(Array.isArray(back.runners) ? back.runners : []);
@@ -2224,14 +2171,12 @@
     }
 
     function schedulePush() {
-      if (!getStoredCode()) return;
       clearTimeout(pushTimer);
       pushTimer = setTimeout(function () { syncOnce({ push: true }); }, 400);
     }
 
     function startSyncLoop(immediate) {
       stopSyncLoop();
-      if (!getStoredCode()) return;
       if (immediate) syncOnce({ push: needsPush });
       pullTimer = setInterval(function () { syncOnce({}); }, 10000);
     }
@@ -2250,22 +2195,8 @@
     function updateSyncUi() {
       const bar = document.getElementById("sync-bar");
       const label = document.getElementById("sync-label");
-      const btn = document.getElementById("btn-race-code");
       if (!bar || !label) return;
       bar.classList.remove("online", "offline", "pending", "error");
-      const code = getStoredCode();
-      if (!code) {
-        bar.classList.add("offline");
-        label.textContent = "Roster stays on this device until you enter the race code.";
-        if (btn) btn.textContent = "Enter race code";
-        return;
-      }
-      if (btn) btn.textContent = "Change race code";
-      if (lastSyncError === "bad-code") {
-        bar.classList.add("error");
-        label.textContent = "Race code not accepted. Check the code and try again.";
-        return;
-      }
       if (syncState === "offline" || lastSyncError === "network" || (typeof navigator !== "undefined" && navigator.onLine === false)) {
         bar.classList.add("offline");
         label.textContent = needsPush
@@ -2281,71 +2212,14 @@
       bar.classList.add("online");
       label.textContent = lastSyncedAt
         ? "Roster synced · " + formatSyncTime(lastSyncedAt)
-        : "Roster sync is on.";
-    }
-
-    function openCodeModal() {
-      const backdrop = document.getElementById("code-backdrop");
-      document.getElementById("code-error").textContent = "";
-      document.getElementById("race-code-input").value = getStoredCode();
-      backdrop.hidden = false;
-      backdrop.classList.add("show");
-      setTimeout(function () { document.getElementById("race-code-input").focus(); }, 30);
-    }
-
-    function closeCodeModal() {
-      const backdrop = document.getElementById("code-backdrop");
-      backdrop.classList.remove("show");
-      backdrop.hidden = true;
-    }
-
-    async function saveRaceCode() {
-      const input = document.getElementById("race-code-input");
-      const err = document.getElementById("code-error");
-      const code = (input.value || "").trim().toUpperCase();
-      err.textContent = "";
-      if (!code) {
-        err.textContent = "Enter the race code.";
-        return;
-      }
-      setStoredCode(code);
-      try {
-        const res = await fetch(SYNC_API, { method: "GET", headers: { "X-Race-Code": code, "Accept": "application/json" }, cache: "no-store" });
-        if (res.status === 401) {
-          setStoredCode("");
-          lastSyncError = "bad-code";
-          err.textContent = "That code was not accepted.";
-          updateSyncUi();
-          return;
-        }
-        if (!res.ok) throw new Error("http " + res.status);
-        lastSyncError = null;
-        closeCodeModal();
-        startSyncLoop(true);
-        updateSyncUi();
-      } catch (e) {
-        err.textContent = "Can't reach the sync service right now. The code was saved and will be tried again when you're online.";
-        closeCodeModal();
-        startSyncLoop(false);
-        updateSyncUi();
-      }
+        : "Connecting to the shared roster…";
     }
 
     function bindSync() {
-      document.getElementById("btn-race-code").addEventListener("click", openCodeModal);
-      document.getElementById("race-code-cancel").addEventListener("click", closeCodeModal);
-      document.getElementById("race-code-save").addEventListener("click", saveRaceCode);
-      document.getElementById("race-code-input").addEventListener("keydown", function (e) {
-        if (e.key === "Enter") { e.preventDefault(); saveRaceCode(); }
-        if (e.key === "Escape") closeCodeModal();
-      });
-      document.getElementById("code-backdrop").addEventListener("click", function (e) {
-        if (e.target.id === "code-backdrop") closeCodeModal();
-      });
       window.addEventListener("online", function () {
         lastSyncError = lastSyncError === "network" ? null : lastSyncError;
         updateSyncUi();
-        if (getStoredCode()) syncOnce({ push: needsPush });
+        syncOnce({ push: needsPush });
       });
       window.addEventListener("offline", function () {
         syncState = "offline";
@@ -2353,10 +2227,10 @@
         updateSyncUi();
       });
       document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "visible" && getStoredCode()) syncOnce({});
+        if (document.visibilityState === "visible") syncOnce({});
       });
       window.addEventListener("focus", function () {
-        if (getStoredCode()) syncOnce({});
+        syncOnce({});
       });
     }
 
@@ -2374,11 +2248,12 @@
       save();
       bindEvents();
       bindSync();
+      forgetStoredCode();
       render();
       updateSyncUi();
       if (state.startTs) requestWakeLock();
       if (state.startTs) setStatus("Race restored. Clock is still running from the saved start time.", "ok");
-      if (getStoredCode()) startSyncLoop(true);
+      startSyncLoop(true);
     }
 
     init();
