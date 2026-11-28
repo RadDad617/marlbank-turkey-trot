@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1a120c">
+  <meta name="description" content="Finish-line timer for the Marlbank Farms Turkey Trot 5K.">
+  <title>Marlbank Farms Turkey Trot 5K</title>
+  <style>
+    :root {
+      --bg: #f3e6d4;
+      --bg-2: #ead9c0;
+      --paper: #fff8ee;
+      --ink: #1a120c;
+      --muted: #5c4a3a;
+      --line: #d9c4a8;
+      --pumpkin: #c44b0e;
+      --pumpkin-dark: #9a3608;
+      --cranberry: #8e1d1d;
+      --forest: #234a32;
+      --forest-2: #1a3726;
+      --gold: #e8b86d;
+      --gold-2: #c4923a;
+      --ok: #1e6b3a;
+      --danger: #9b1c1c;
+      --key: #fffdf8;
+      --clock: #140e0a;
+      --shadow: 0 8px 28px rgba(26, 18, 12, 0.16);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-t: env(safe-area-inset-top, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      background:
+        radial-gradient(1200px 500px at 100% -10%, rgba(196, 75, 14, 0.12), transparent 50%),
+        radial-gradient(900px 400px at -10% 0%, rgba(232, 184, 109, 0.2), transparent 45%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+      padding: calc(12px + var(--safe-t)) 12px calc(16px + var(--safe-b));
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button {
+      touch-action: manipulation;
+      cursor: pointer;
+      border: 0;
+    }
+    button:disabled { opacity: 0.45; cursor: default; }
+    h1, h2, h3 { margin: 0; font-weight: 750; letter-spacing: -0.02em; }
+
+    header.app-header {
+      max-width: 1100px;
+      margin: 0 auto 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--clock);
+      color: #f8efdf;
+      border-radius: 18px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+    }
+    .brand svg { width: 44px; height: 44px; flex: 0 0 auto; }
+    .brand h1 {
+      font-size: clamp(1.15rem, 3.4vw, 1.7rem);
+      line-height: 1.15;
+    }
+    .brand .sub {
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 650;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    nav.tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      background: rgba(255, 248, 238, 0.7);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+    }
+    nav.tabs button {
+      background: transparent;
+      border-radius: 10px;
+      padding: 12px 8px;
+      font-weight: 750;
+      font-size: 1rem;
+      color: var(--muted);
+    }
+    nav.tabs button[aria-selected="true"] {
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 1px 0 rgba(255,255,255,0.8), 0 4px 10px rgba(26,18,12,0.08);
+    }
+
+    main { max-width: 1100px; margin: 0 auto; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .timing-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: 1fr;
+    }
+    .clock-card, .pad-card, .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+    .clock-card { padding: 14px 14px 10px; }
+    .clock {
+      background: var(--clock);
+      color: #f3d9a4;
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: clamp(2.4rem, 11vw, 4.4rem);
+      font-weight: 750;
+      letter-spacing: 0.02em;
+      text-align: center;
+      border-radius: 16px;
+      padding: 16px 8px 10px;
+      line-height: 1;
+      text-shadow: 0 0 18px rgba(232, 184, 109, 0.28);
+    }
+    .clock-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      color: #c9b089;
+      font-size: 0.8rem;
+      font-weight: 650;
+      padding: 0 6px 2px;
+    }
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #f0c27a;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .live-dot i {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #e24a2b;
+      box-shadow: 0 0 0 0 rgba(226, 74, 43, 0.7);
+      animation: pulse 1.4s infinite;
+    }
+    .live-dot.idle i { background: #7a6a58; box-shadow: none; animation: none; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(226, 74, 43, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(226, 74, 43, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(226, 74, 43, 0); }
+    }
+    .btn-start, .btn-reset {
+      width: 100%;
+      margin-top: 10px;
+      border-radius: 14px;
+      padding: 16px 12px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .btn-start { background: var(--pumpkin); color: #fff; }
+    .btn-start:active { background: var(--pumpkin-dark); }
+    .btn-reset { background: #f4e4d2; color: var(--cranberry); border: 2px solid #e0c3a4; }
+
+    .recent h2 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 12px 2px 8px;
+    }
+    .recent-list { display: flex; flex-direction: column; gap: 6px; }
+    .recent-row, .roster-row, .results-wrap table tbody tr {
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    .recent-row {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .recent-row .place {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--pumpkin-dark);
+    }
+    .recent-row .who { min-width: 0; }
+    .recent-row .who .name {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .recent-row .who .meta { color: var(--muted); font-size: 0.82rem; }
+    .recent-row .time {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .recent-row.unassigned { border-color: var(--pumpkin); background: #fff3e8; }
+    .assign-btn {
+      background: var(--pumpkin);
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 750;
+      margin-top: 4px;
+    }
+
+    .pad-card { padding: 14px; }
+    .bib-display {
+      background: var(--clock);
+      border-radius: 16px;
+      padding: 12px 16px 10px;
+      text-align: center;
+      min-height: 92px;
+    }
+    .bib-display .label {
+      display: block;
+      color: var(--gold);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .bib-display .value {
+      display: block;
+      color: #fff8ee;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: clamp(2.6rem, 12vw, 4rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+      min-height: 1.15em;
+      line-height: 1.15;
+    }
+    .bib-display .value.placeholder { color: #6a5640; }
+    .timing-status {
+      min-height: 2.4em;
+      margin: 8px 2px 10px;
+      font-weight: 650;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+    .timing-status.ok { color: var(--ok); }
+    .timing-status.err { color: var(--danger); }
+    .timing-status.assign { color: var(--pumpkin-dark); font-weight: 800; }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .key {
+      min-height: 74px;
+      border-radius: 16px;
+      background: var(--key);
+      border: 2px solid #e2d0b6;
+      font-size: 2rem;
+      font-weight: 800;
+      box-shadow: 0 3px 0 #c9b090;
+    }
+    .key:active { transform: translateY(2px); box-shadow: 0 1px 0 #c9b090; }
+    .key-back { font-size: 1.05rem; letter-spacing: 0.06em; color: var(--muted); }
+    .key-enter {
+      background: var(--forest);
+      border-color: var(--forest-2);
+      box-shadow: 0 3px 0 var(--forest-2);
+      color: #fff;
+      font-size: 1.05rem;
+      letter-spacing: 0.06em;
+      line-height: 1.1;
+    }
+    .key-enter small { display: block; font-size: 0.7rem; font-weight: 650; letter-spacing: 0.04em; opacity: 0.85; }
+    .timing-extra {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .btn-nobib, .btn-undo, .btn-primary, .btn-secondary, .btn-danger, .btn-ghost {
+      border-radius: 14px;
+      padding: 16px 10px;
+      font-weight: 800;
+    }
+    .btn-nobib { background: var(--cranberry); color: #fff; font-size: 1.05rem; }
+    .btn-undo { background: #efe3d3; color: var(--ink); border: 2px solid var(--line); }
+    .btn-primary { background: var(--forest); color: #fff; }
+    .btn-secondary { background: var(--pumpkin); color: #fff; }
+    .btn-danger { background: var(--cranberry); color: #fff; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 2px solid var(--line); }
+    .cancel-assign {
+      width: 100%;
+      margin-top: 8px;
+      display: none;
+    }
+    .cancel-assign.show { display: block; }
+
+    .card { padding: 16px; margin-bottom: 12px; }
+    .card h2 { font-size: 1.15rem; margin-bottom: 10px; }
+    .help { color: var(--muted); font-size: 0.92rem; margin: 0 0 12px; line-height: 1.4; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 8px;
+    }
+    .form-grid.four { grid-template-columns: 1fr 2fr 0.8fr 0.9fr; }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; font-weight: 750; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+    input, select, textarea {
+      background: #fff;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      width: 100%;
+    }
+    textarea { min-height: 120px; resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.92rem; }
+    .row-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .row-actions button { padding: 12px 16px; }
+
+    .roster-list { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+    .roster-row {
+      display: grid;
+      grid-template-columns: 64px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .roster-row .bib { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .tiny-actions { display: flex; gap: 6px; }
+    .tiny-actions button {
+      background: #efe3d3;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 750;
+    }
+    .tiny-actions button.danger { color: var(--cranberry); }
+
+    .view-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .view-chips button {
+      background: #efe3d3;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 750;
+      border: 2px solid transparent;
+    }
+    .view-chips button[aria-selected="true"] {
+      background: var(--clock);
+      color: #fff8ee;
+    }
+    .results-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .results-actions button { padding: 12px 16px; }
+
+    .results-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table {
+      width: 100%;
+      min-width: 720px;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.95rem;
+    }
+    th, td { white-space: nowrap; }
+    .result-cards { display: flex; flex-direction: column; gap: 8px; }
+    .result-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .result-card .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .result-card .place { font-weight: 800; color: var(--pumpkin-dark); }
+    .result-card .time {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.05rem;
+    }
+    .result-card .name { font-weight: 800; margin-top: 4px; }
+    .result-card .meta { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+    .result-card .tiny-actions { margin-top: 8px; justify-content: flex-end; }
+    @media (min-width: 800px) {
+      .result-cards { display: none; }
+    }
+    @media (max-width: 799px) {
+      .results-wrap { display: none; }
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+      font-variant-numeric: tabular-nums;
+    }
+    th {
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: #f7ecdd;
+      position: sticky;
+      top: 0;
+    }
+    table tbody tr:nth-child(even) { background: #fffaf3; }
+    .group-block { margin: 18px 0; }
+    .group-block h3 { font-size: 1.05rem; margin-bottom: 8px; }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 18, 12, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: var(--paper);
+      width: min(520px, 100%);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: var(--safe-b);
+    }
+    .modal h2 { margin-bottom: 10px; }
+    .modal p { margin: 0 0 12px; line-height: 1.4; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+    .modal-actions button { min-width: 110px; }
+
+    @media (min-width: 860px) {
+      .timing-grid {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+          "clock pad"
+          "recent pad";
+        align-items: start;
+      }
+      .clock-card { grid-area: clock; }
+      .pad-card { grid-area: pad; }
+      .recent { grid-area: recent; }
+      .key { min-height: 86px; }
+      .modal-backdrop { align-items: center; }
+    }
+    @media (max-width: 859px) {
+      .clock { font-size: clamp(2.1rem, 10vw, 2.8rem); padding: 12px 8px 8px; }
+      .btn-start, .btn-reset { padding: 12px; margin-top: 8px; font-size: 1.1rem; }
+      .bib-display { min-height: 76px; padding: 8px 12px; }
+      .bib-display .value { font-size: clamp(2.2rem, 10vw, 3rem); }
+      .key { min-height: 62px; }
+      .keypad { gap: 8px; }
+      .timing-status { margin: 6px 2px 8px; min-height: 2.1em; font-size: 0.88rem; }
+      .brand { padding: 10px 14px; }
+      .brand svg { width: 36px; height: 36px; }
+      .pad-card { padding: 12px; }
+    }
+    @media (max-width: 640px) {
+      .form-grid, .form-grid.four { grid-template-columns: 1fr 1fr; }
+      .form-grid .span2, .form-grid.four label:nth-child(2) { grid-column: 1 / -1; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; color: #000; }
+      header.app-header nav, .btn-start, .btn-reset, .pad-card, .timing-extra,
+      .results-actions, .view-chips, .tiny-actions, #tab-timing, #tab-roster,
+      .row-actions, textarea, .form-grid, .modal-backdrop { display: none !important; }
+      #tab-results.panel { display: block !important; }
+      .card { box-shadow: none; border: 0; padding: 0; }
+      .brand { background: #000; color: #fff; border-radius: 0; }
+      .group-block { break-inside: avoid; }
+      th { position: static; }
+      .results-wrap { display: block !important; overflow: visible; }
+      .result-cards, .tiny-actions { display: none !important; }
+      table { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="36" r="12" fill="#c44b0e"/>
+        <path d="M32 18c4 6 6 10 6 14a6 6 0 1 1-12 0c0-4 2-8 6-14z" fill="#e8b86d"/>
+        <path d="M18 34c6-2 10-1 14 3-6 2-11 2-14-3z" fill="#8e1d1d"/>
+        <path d="M46 34c-6-2-10-1-14 3 6 2 11 2 14-3z" fill="#2a4a32"/>
+        <path d="M22 22c4 6 7 9 10 11-6 1-10 0-10-11z" fill="#e07a2f"/>
+        <path d="M42 22c-4 6-7 9-10 11 6 1 10 0 10-11z" fill="#9a3608"/>
+        <circle cx="38" cy="34" r="1.6" fill="#1a120c"/>
+        <path d="M42 36l8 2-8 3z" fill="#e8b86d"/>
+        <path d="M28 46c2 6 4 10 4 10s2-4 4-10" stroke="#6a3a16" stroke-width="2" fill="none"/>
+      </svg>
+      <div>
+        <h1>Marlbank Farms Turkey Trot 5K</h1>
+        <div class="sub">Finish line timer</div>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabbtn-timing" data-tab="timing" aria-selected="true" data-testid="tab-timing">Timing</button>
+      <button type="button" role="tab" id="tabbtn-roster" data-tab="roster" aria-selected="false" data-testid="tab-roster">Roster</button>
+      <button type="button" role="tab" id="tabbtn-results" data-tab="results" aria-selected="false" data-testid="tab-results">Results</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="tab-timing" class="panel active" role="tabpanel">
+      <div class="timing-grid">
+        <div class="clock-card">
+            <div class="clock" id="clock" data-testid="clock">00:00:00.0</div>
+            <div class="clock-meta">
+              <span class="live-dot idle" id="live-dot"><i></i> <span id="live-label">Ready</span></span>
+              <span id="counts-label">0 finished</span>
+            </div>
+            <button type="button" class="btn-start" id="btn-start" data-testid="btn-start">Start</button>
+            <button type="button" class="btn-reset" id="btn-reset" data-testid="btn-reset" hidden>Reset</button>
+          </div>
+        <div class="pad-card">
+          <div class="bib-display" id="bib-display" aria-live="polite">
+            <span class="label" id="bib-label">Bib</span>
+            <span class="value placeholder" id="bib-value" data-testid="bib-value">•••</span>
+          </div>
+          <div class="timing-status" id="timing-status" data-testid="timing-status">Start the race, then enter a bib and hit ENTER to log a time.</div>
+          <div class="keypad" id="keypad">
+            <button type="button" class="key" data-digit="1" data-testid="key-1">1</button>
+            <button type="button" class="key" data-digit="2" data-testid="key-2">2</button>
+            <button type="button" class="key" data-digit="3" data-testid="key-3">3</button>
+            <button type="button" class="key" data-digit="4" data-testid="key-4">4</button>
+            <button type="button" class="key" data-digit="5" data-testid="key-5">5</button>
+            <button type="button" class="key" data-digit="6" data-testid="key-6">6</button>
+            <button type="button" class="key" data-digit="7" data-testid="key-7">7</button>
+            <button type="button" class="key" data-digit="8" data-testid="key-8">8</button>
+            <button type="button" class="key" data-digit="9" data-testid="key-9">9</button>
+            <button type="button" class="key key-back" id="key-back" data-testid="key-back" aria-label="Backspace">DEL</button>
+            <button type="button" class="key" data-digit="0" data-testid="key-0">0</button>
+            <button type="button" class="key key-enter" id="key-enter" data-testid="key-enter" aria-label="Enter, log time">ENTER<small>log time</small></button>
+          </div>
+          <div class="timing-extra">
+            <button type="button" class="btn-nobib" id="btn-nobib" data-testid="btn-nobib">Finish (no bib)</button>
+            <button type="button" class="btn-undo" id="btn-undo" data-testid="btn-undo">Undo</button>
+          </div>
+          <button type="button" class="btn-ghost cancel-assign" id="btn-cancel-assign" data-testid="btn-cancel-assign">Cancel assign</button>
+        </div>
+        <div class="recent">
+          <h2>Last finishes</h2>
+          <div class="recent-list" id="recent" data-testid="recent"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-roster" class="panel" role="tabpanel" hidden>
+      <div class="card">
+        <h2>Add a runner</h2>
+        <p class="help">Register before the start, or add bibs and names on the fly. One bib per runner.</p>
+        <form id="roster-form" class="form-grid four" autocomplete="off">
+          <label class="field">Bib
+            <input id="r-bib" name="bib" inputmode="numeric" required data-testid="roster-bib">
+          </label>
+          <label class="field">Name
+            <input id="r-name" name="name" data-testid="roster-name">
+          </label>
+          <label class="field">Age
+            <input id="r-age" name="age" inputmode="numeric" data-testid="roster-age">
+          </label>
+          <label class="field">Gender
+            <select id="r-gender" name="gender" data-testid="roster-gender">
+              <option value="">—</option>
+              <option value="F">F</option>
+              <option value="M">M</option>
+              <option value="X">X / Other</option>
+            </select>
+          </label>
+        </form>
+        <div class="row-actions">
+          <button type="submit" form="roster-form" class="btn-primary" data-testid="roster-add">Add to roster</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Paste a list</h2>
+        <p class="help">One runner per line: bib, name, age, gender. Commas, tabs, or spaces are fine. A header row is skipped.</p>
+        <textarea id="roster-paste" data-testid="roster-paste" placeholder="101, Maya Chen, 34, F&#10;102, Tom Ruiz, 42, M"></textarea>
+        <div class="row-actions">
+          <button type="button" class="btn-secondary" id="btn-paste" data-testid="roster-paste-btn">Add pasted runners</button>
+        </div>
+        <div class="timing-status" id="paste-status"></div>
+      </div>
+      <div class="card">
+        <h2 id="roster-heading">Roster (0)</h2>
+        <div class="roster-list" id="roster-list" data-testid="roster-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-results" class="panel" role="tabpanel" hidden>
+      <div class="card">
+        <h2>Results</h2>
+        <p class="help">5 kilometers (3.10686 miles). Places are by finish time. Open a row to fix a bib or time.</p>
+        <div class="view-chips" role="tablist" aria-label="Result views">
+          <button type="button" data-view="overall" aria-selected="true" data-testid="view-overall">Overall</button>
+          <button type="button" data-view="F" aria-selected="false" data-testid="view-women">Women</button>
+          <button type="button" data-view="M" aria-selected="false" data-testid="view-men">Men</button>
+          <button type="button" data-view="X" aria-selected="false" data-testid="view-other">Other</button>
+          <button type="button" data-view="age" aria-selected="false" data-testid="view-age">Age groups</button>
+        </div>
+        <div class="results-actions">
+          <button type="button" class="btn-primary" id="btn-csv" data-testid="btn-csv">Download CSV</button>
+          <button type="button" class="btn-secondary" id="btn-print" data-testid="btn-print">Print results</button>
+        </div>
+        <div id="results-root" data-testid="results-root"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="modal-cancel">Cancel</button>
+        <button type="button" class="btn-primary" id="modal-ok" data-testid="modal-ok">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const KEY = "marlbank-turkey-trot-v1";
+    const DISTANCE_MI = 3.10686;
+    const AGE_GROUPS = [
+      { id: "u14", label: "14 & under", min: 0, max: 14 },
+      { id: "15-19", label: "15–19", min: 15, max: 19 },
+      { id: "20-29", label: "20–29", min: 20, max: 29 },
+      { id: "30-39", label: "30–39", min: 30, max: 39 },
+      { id: "40-49", label: "40–49", min: 40, max: 49 },
+      { id: "50-59", label: "50–59", min: 50, max: 59 },
+      { id: "60-69", label: "60–69", min: 60, max: 69 },
+      { id: "70p", label: "70 & over", min: 70, max: 200 }
+    ];
+    const GENDER_LABEL = { F: "Women", M: "Men", X: "Other" };
+
+    let state = defaultState();
+    let bibBuffer = "";
+    let assigningId = null;
+    let currentTab = "timing";
+    let resultsView = "overall";
+    let clockTimer = null;
+    let wakeLock = null;
+    let statusTimer = null;
+    let modalCallback = null;
+    let backspaceHold = null;
+
+    function defaultState() {
+      return { startTs: null, finishes: [], roster: [] };
+    }
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          startTs: typeof parsed.startTs === "number" ? parsed.startTs : null,
+          finishes: Array.isArray(parsed.finishes) ? parsed.finishes : [],
+          roster: Array.isArray(parsed.roster) ? parsed.roster : []
+        };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function save() {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); }
+      catch (e) { setStatus("Could not save to this device.", "err"); }
+    }
+
+    function pad(n, w) { return String(n).padStart(w || 2, "0"); }
+
+    function formatTime(ms) {
+      if (ms < 0 || !isFinite(ms)) ms = 0;
+      const tenths = Math.floor(ms / 100) % 10;
+      const totalSec = Math.floor(ms / 1000);
+      const s = totalSec % 60;
+      const totalMin = Math.floor(totalSec / 60);
+      const m = totalMin % 60;
+      const h = Math.floor(totalMin / 60);
+      return pad(h) + ":" + pad(m) + ":" + pad(s) + "." + tenths;
+    }
+
+    function formatPace(ms) {
+      if (ms <= 0) return "—";
+      const paceMs = ms / DISTANCE_MI;
+      const totalSec = paceMs / 1000;
+      const m = Math.floor(totalSec / 60);
+      const s = Math.floor(totalSec % 60);
+      const t = Math.floor((paceMs / 100) % 10);
+      return m + ":" + pad(s) + "." + t;
+    }
+
+    function parseTime(str) {
+      const t = String(str || "").trim();
+      const m = t.match(/^(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:\.(\d))?$/);
+      if (!m) return null;
+      const h = m[1] ? Number(m[1]) : 0;
+      const min = Number(m[2]);
+      const s = Number(m[3]);
+      const tenths = m[4] ? Number(m[4]) : 0;
+      if (m[1] == null) {
+        return ((h * 60 + min) * 60 + s) * 1000 + tenths * 100;
+      }
+      return ((h * 60 + min) * 60 + s) * 1000 + tenths * 100;
+    }
+
+    function elapsedNow() {
+      if (!state.startTs) return 0;
+      return Date.now() - state.startTs;
+    }
+
+    function normBib(b) {
+      if (b == null) return "";
+      const s = String(b).trim();
+      if (!s) return "";
+      return s.replace(/^0+(?=\d)/, "");
+    }
+
+    function bibsEqual(a, b) { return normBib(a) !== "" && normBib(a) === normBib(b); }
+
+    function lookupRoster(bib) {
+      const n = normBib(bib);
+      if (!n) return null;
+      return state.roster.find((r) => normBib(r.bib) === n) || null;
+    }
+
+    function ageGroupOf(age) {
+      if (age === "" || age == null || isNaN(Number(age))) return null;
+      const n = Number(age);
+      return AGE_GROUPS.find((g) => n >= g.min && n <= g.max) || null;
+    }
+
+    function decorated() {
+      const rows = state.finishes.map((f) => {
+        const r = lookupRoster(f.bib);
+        const age = r && r.age !== "" && r.age != null ? Number(r.age) : "";
+        const gender = r && r.gender ? r.gender : "";
+        const ag = ageGroupOf(age);
+        return {
+          id: f.id,
+          t: f.t,
+          at: f.at,
+          bib: f.bib || "",
+          name: r ? (r.name || "") : "",
+          age,
+          gender,
+          ag,
+          time: formatTime(f.t),
+          pace: formatPace(f.t)
+        };
+      }).sort((a, b) => a.t - b.t || a.at - b.at);
+      rows.forEach((row, i) => { row.place = i + 1; });
+      return rows;
+    }
+
+    function genderWord(g) { return GENDER_LABEL[g] || "Open"; }
+
+    function newId() {
+      if (crypto && crypto.randomUUID) return crypto.randomUUID();
+      return "f-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+    }
+
+    function setStatus(msg, kind) {
+      const el = document.getElementById("timing-status");
+      el.textContent = msg;
+      el.className = "timing-status" + (kind ? " " + kind : "");
+      clearTimeout(statusTimer);
+      if (kind === "ok") {
+        statusTimer = setTimeout(() => {
+          if (!assigningId) {
+            el.textContent = "Enter a bib, then ENTER to log the time.";
+            el.className = "timing-status";
+          }
+        }, 4000);
+      }
+    }
+
+    function beep(ok) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.value = ok ? 880 : 240;
+        g.gain.value = 0.07;
+        o.connect(g); g.connect(ctx.destination);
+        o.start();
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.09);
+        o.stop(ctx.currentTime + 0.1);
+      } catch (e) {}
+    }
+
+    async function requestWakeLock() {
+      try {
+        if (!("wakeLock" in navigator)) return;
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; });
+      } catch (e) { wakeLock = null; }
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
+    }
+
+    function alreadyFinished(bib) {
+      const n = normBib(bib);
+      if (!n) return false;
+      return state.finishes.some((f) => bibsEqual(f.bib, n));
+    }
+
+    function recordFinish(bib) {
+      if (!state.startTs) {
+        setStatus("Start the race first.", "err");
+        beep(false);
+        return false;
+      }
+      const entry = {
+        id: newId(),
+        t: elapsedNow(),
+        bib: normBib(bib),
+        at: Date.now()
+      };
+      state.finishes.push(entry);
+      save();
+      render();
+      const row = decorated().find((r) => r.id === entry.id);
+      const nameBit = row && row.name ? " · " + row.name : (entry.bib ? "" : " · assign bib later");
+      const rosterMiss = entry.bib && !(row && row.name) && !lookupRoster(entry.bib) ? " · not on roster" : "";
+      setStatus("Logged #" + row.place + " · " + (entry.bib ? "Bib " + entry.bib : "No bib") + nameBit + " · " + row.time + rosterMiss, "ok");
+      beep(true);
+      return true;
+    }
+
+    function assignBibTo(id, bib) {
+      const n = normBib(bib);
+      if (!n) { setStatus("Enter a bib to assign.", "err"); beep(false); return false; }
+      if (alreadyFinished(n)) { setStatus("Bib " + n + " already has a finish time.", "err"); beep(false); return false; }
+      const f = state.finishes.find((x) => x.id === id);
+      if (!f) return false;
+      f.bib = n;
+      assigningId = null;
+      bibBuffer = "";
+      save();
+      render();
+      const runner = lookupRoster(n);
+      setStatus("Assigned bib " + n + (runner && runner.name ? " · " + runner.name : " · not on roster") + " to place " + decorated().find((r) => r.id === id).place + ".", "ok");
+      beep(true);
+      return true;
+    }
+
+    function updateBibDisplay() {
+      const val = document.getElementById("bib-value");
+      const label = document.getElementById("bib-label");
+      const cancel = document.getElementById("btn-cancel-assign");
+      if (assigningId) {
+        const row = decorated().find((r) => r.id === assigningId);
+        label.textContent = row ? "Assign bib · Place " + row.place : "Assign bib";
+        cancel.classList.add("show");
+        document.getElementById("timing-status").className = "timing-status assign";
+      } else {
+        label.textContent = "Bib";
+        cancel.classList.remove("show");
+      }
+      if (bibBuffer) {
+        val.textContent = bibBuffer;
+        val.classList.remove("placeholder");
+      } else {
+        val.textContent = "•••";
+        val.classList.add("placeholder");
+      }
+    }
+
+    function pressDigit(d) {
+      if (bibBuffer.length >= 6) return;
+      bibBuffer += d;
+      updateBibDisplay();
+    }
+
+    function backspace() {
+      bibBuffer = bibBuffer.slice(0, -1);
+      updateBibDisplay();
+    }
+
+    function submitEnter() {
+      if (!state.startTs) {
+        setStatus("Start the race first.", "err");
+        beep(false);
+        return;
+      }
+      if (!bibBuffer) {
+        setStatus("Enter a bib, or tap Finish (no bib).", "err");
+        beep(false);
+        return;
+      }
+      const n = normBib(bibBuffer);
+      if (assigningId) {
+        if (assignBibTo(assigningId, n)) bibBuffer = "";
+        updateBibDisplay();
+        return;
+      }
+      if (alreadyFinished(n)) {
+        setStatus("Bib " + n + " already has a finish time. One time per runner.", "err");
+        beep(false);
+        return;
+      }
+      if (recordFinish(n)) {
+        bibBuffer = "";
+        updateBibDisplay();
+      }
+    }
+
+    function finishNoBib() {
+      if (assigningId) {
+        setStatus("Finish assigning this bib first, or cancel.", "err");
+        return;
+      }
+      if (recordFinish("")) {
+        bibBuffer = "";
+        updateBibDisplay();
+      }
+    }
+
+    function undoLast() {
+      if (!state.finishes.length) {
+        setStatus("Nothing to undo.", "err");
+        return;
+      }
+      const last = state.finishes.reduce((a, b) => (a.at >= b.at ? a : b));
+      state.finishes = state.finishes.filter((f) => f.id !== last.id);
+      if (assigningId === last.id) assigningId = null;
+      save();
+      render();
+      setStatus("Undid " + (last.bib ? "bib " + last.bib : "no-bib finish") + " at " + formatTime(last.t) + ".", "ok");
+    }
+
+    function startRace() {
+      if (state.startTs) return;
+      state.startTs = Date.now();
+      save();
+      requestWakeLock();
+      render();
+      if (bibBuffer) setStatus("Race is live. Bib " + bibBuffer + " is ready — hit ENTER to log the time.", "ok");
+      else setStatus("Race is live. Enter a bib, then ENTER to log the time.", "ok");
+      beep(true);
+    }
+
+    function resetRace() {
+      openModal({
+        title: "Reset the race?",
+        body: "<p>This stops the clock and clears all finish times. The roster is kept.</p>",
+        okText: "Reset race",
+        danger: true,
+        onOK: function () {
+          state.startTs = null;
+          state.finishes = [];
+          assigningId = null;
+          bibBuffer = "";
+          save();
+          releaseWakeLock();
+          render();
+          setStatus("Race reset. Roster kept. Hit Start when you are ready.", "");
+        }
+      });
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll("nav.tabs button").forEach((b) => {
+        b.setAttribute("aria-selected", b.getAttribute("data-tab") === tab ? "true" : "false");
+      });
+      document.querySelectorAll("main .panel").forEach((p) => {
+        const on = p.id === "tab-" + tab;
+        p.classList.toggle("active", on);
+        p.hidden = !on;
+      });
+      if (tab === "results") renderResults();
+      if (tab === "roster") renderRoster();
+    }
+
+    function renderClock() {
+      document.getElementById("clock").textContent = formatTime(elapsedNow());
+    }
+
+    function startClockTick() {
+      if (clockTimer) cancelAnimationFrame(clockTimer);
+      const tick = function () {
+        renderClock();
+        if (state.startTs) clockTimer = requestAnimationFrame(tick);
+        else clockTimer = null;
+      };
+      tick();
+    }
+
+    function renderTimingChrome() {
+      const running = !!state.startTs;
+      document.getElementById("btn-start").hidden = running;
+      document.getElementById("btn-reset").hidden = !running;
+      const dot = document.getElementById("live-dot");
+      dot.classList.toggle("idle", !running);
+      document.getElementById("live-label").textContent = running ? "Live" : "Ready";
+      const n = state.finishes.length;
+      document.getElementById("counts-label").textContent = n + " finished · " + state.roster.length + " on roster";
+      updateBibDisplay();
+    }
+
+    function renderRecent() {
+      const root = document.getElementById("recent");
+      const rows = decorated().slice().reverse().slice(0, 8);
+      root.innerHTML = "";
+      if (!rows.length) {
+        root.innerHTML = '<div class="empty">No finishes yet.</div>';
+        return;
+      }
+      rows.forEach((row) => {
+        const el = document.createElement("div");
+        el.className = "recent-row" + (row.bib ? "" : " unassigned");
+        el.setAttribute("data-id", row.id);
+        const who = document.createElement("div");
+        who.className = "who";
+        const name = document.createElement("div");
+        name.className = "name";
+        name.textContent = row.name || (row.bib ? "Bib " + row.bib + " (not on roster)" : "No bib yet");
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = row.bib ? "Bib " + row.bib : "Needs a bib";
+        who.appendChild(name);
+        who.appendChild(meta);
+        if (!row.bib) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "assign-btn";
+          btn.textContent = "Assign bib";
+          btn.setAttribute("data-testid", "assign-" + row.id);
+          btn.addEventListener("click", function () {
+            assigningId = row.id;
+            bibBuffer = "";
+            updateBibDisplay();
+            setStatus("Type the bib for place " + row.place + " (" + row.time + "), then ENTER.", "assign");
+          });
+          who.appendChild(btn);
+        }
+        const place = document.createElement("div");
+        place.className = "place";
+        place.textContent = "#" + row.place;
+        const time = document.createElement("div");
+        time.className = "time";
+        time.textContent = row.time;
+        el.appendChild(place);
+        el.appendChild(who);
+        el.appendChild(time);
+        root.appendChild(el);
+      });
+    }
+
+    function renderRoster() {
+      document.getElementById("roster-heading").textContent = "Roster (" + state.roster.length + ")";
+      const root = document.getElementById("roster-list");
+      root.innerHTML = "";
+      if (!state.roster.length) {
+        root.innerHTML = '<div class="empty">No runners registered yet.</div>';
+        return;
+      }
+      const list = state.roster.slice().sort((a, b) => Number(normBib(a.bib)) - Number(normBib(b.bib)) || String(a.bib).localeCompare(String(b.bib)));
+      list.forEach((r) => {
+        const el = document.createElement("div");
+        el.className = "roster-row";
+        const bib = document.createElement("div");
+        bib.className = "bib";
+        bib.textContent = r.bib;
+        const info = document.createElement("div");
+        const nm = document.createElement("div");
+        nm.style.fontWeight = "700";
+        nm.textContent = r.name || "—";
+        const meta = document.createElement("div");
+        meta.className = "muted";
+        const ag = ageGroupOf(r.age);
+        meta.textContent = [r.gender || "", r.age !== "" && r.age != null ? "Age " + r.age : "", ag ? ag.label : ""].filter(Boolean).join(" · ") || "No age or gender";
+        info.appendChild(nm);
+        info.appendChild(meta);
+        const actions = document.createElement("div");
+        actions.className = "tiny-actions";
+        const ed = document.createElement("button");
+        ed.type = "button";
+        ed.textContent = "Edit";
+        ed.addEventListener("click", function () { editRoster(r.bib); });
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "danger";
+        del.textContent = "Delete";
+        del.addEventListener("click", function () { deleteRoster(r.bib); });
+        actions.appendChild(ed);
+        actions.appendChild(del);
+        el.appendChild(bib);
+        el.appendChild(info);
+        el.appendChild(actions);
+        root.appendChild(el);
+      });
+    }
+
+    function tableFor(rows, opts) {
+      opts = opts || {};
+      if (!rows.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "No finishers in this group.";
+        return empty;
+      }
+      const wrap = document.createElement("div");
+      wrap.className = "results-wrap";
+      const table = document.createElement("table");
+      if (opts.testId) table.setAttribute("data-testid", opts.testId);
+      table.innerHTML = "<thead><tr><th>Place</th><th>Bib</th><th>Name</th><th>Gender</th><th>Age</th><th>Time</th><th>Pace / mi</th><th></th></tr></thead>";
+      const tb = document.createElement("tbody");
+      rows.forEach((row, i) => {
+        const tr = document.createElement("tr");
+        const place = opts.renumber ? i + 1 : row.place;
+        const cells = [place, row.bib || "—", row.name || "—", row.gender || "—", row.age === "" ? "—" : row.age, row.time, row.pace];
+        cells.forEach((c) => {
+          const td = document.createElement("td");
+          td.textContent = c;
+          tr.appendChild(td);
+        });
+        const td = document.createElement("td");
+        const actions = document.createElement("div");
+        actions.className = "tiny-actions";
+        const ed = document.createElement("button");
+        ed.type = "button";
+        ed.textContent = "Edit";
+        ed.setAttribute("data-testid", "edit-" + row.id);
+        ed.addEventListener("click", function () { editFinish(row.id); });
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "danger";
+        del.textContent = "Delete";
+        del.setAttribute("data-testid", "delete-" + row.id);
+        del.addEventListener("click", function () { deleteFinish(row.id); });
+        actions.appendChild(ed);
+        actions.appendChild(del);
+        td.appendChild(actions);
+        tr.appendChild(td);
+        tb.appendChild(tr);
+      });
+      table.appendChild(tb);
+      wrap.appendChild(table);
+      const cards = document.createElement("div");
+      cards.className = "result-cards";
+      rows.forEach((row, i) => {
+        const place = opts.renumber ? i + 1 : row.place;
+        const card = document.createElement("div");
+        card.className = "result-card";
+        const top = document.createElement("div");
+        top.className = "top";
+        const pl = document.createElement("div");
+        pl.className = "place";
+        pl.textContent = "#" + place;
+        const tm = document.createElement("div");
+        tm.className = "time";
+        tm.textContent = row.time;
+        top.appendChild(pl);
+        top.appendChild(tm);
+        const nm = document.createElement("div");
+        nm.className = "name";
+        nm.textContent = row.name || (row.bib ? "Bib " + row.bib : "No bib");
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = [
+          row.bib ? "Bib " + row.bib : "No bib",
+          row.gender || "",
+          row.age === "" ? "" : "Age " + row.age,
+          row.ag ? row.ag.label : "",
+          "Pace " + row.pace + "/mi"
+        ].filter(Boolean).join(" · ");
+        const actions = document.createElement("div");
+        actions.className = "tiny-actions";
+        const ed = document.createElement("button");
+        ed.type = "button";
+        ed.textContent = "Edit";
+        ed.addEventListener("click", function () { editFinish(row.id); });
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "danger";
+        del.textContent = "Delete";
+        del.addEventListener("click", function () { deleteFinish(row.id); });
+        actions.appendChild(ed);
+        actions.appendChild(del);
+        card.appendChild(top);
+        card.appendChild(nm);
+        card.appendChild(meta);
+        card.appendChild(actions);
+        cards.appendChild(card);
+      });
+      const box = document.createElement("div");
+      box.appendChild(cards);
+      box.appendChild(wrap);
+      return box;
+    }
+
+    function renderResults() {
+      const root = document.getElementById("results-root");
+      root.innerHTML = "";
+      const all = decorated();
+      if (!all.length) {
+        root.innerHTML = '<div class="empty">No results yet. Start the race and log finishes from the Timing tab.</div>';
+        return;
+      }
+      if (resultsView === "overall") {
+        root.appendChild(tableFor(all, { testId: "results-table" }));
+        return;
+      }
+      if (resultsView === "age") {
+        const genders = ["F", "M", "X"];
+        genders.forEach((g) => {
+          AGE_GROUPS.forEach((ag) => {
+            const rows = all.filter((r) => r.gender === g && r.ag && r.ag.id === ag.id);
+            if (!rows.length) return;
+            const block = document.createElement("div");
+            block.className = "group-block";
+            const h = document.createElement("h3");
+            h.textContent = genderWord(g) + " · " + ag.label;
+            block.appendChild(h);
+            block.appendChild(tableFor(rows, { renumber: true }));
+            root.appendChild(block);
+          });
+        });
+        const leftover = all.filter((r) => !r.gender || !r.ag);
+        if (leftover.length) {
+          const block = document.createElement("div");
+          block.className = "group-block";
+          const h = document.createElement("h3");
+          h.textContent = "No age group (missing age or gender)";
+          block.appendChild(h);
+          block.appendChild(tableFor(leftover, { renumber: true }));
+          root.appendChild(block);
+        }
+        if (!root.childNodes.length) {
+          root.innerHTML = '<div class="empty">Add ages and genders on the roster to build age-group results.</div>';
+        }
+        return;
+      }
+      const rows = all.filter((r) => r.gender === resultsView);
+      root.appendChild(tableFor(rows, { renumber: true, testId: "results-table" }));
+    }
+
+    function render() {
+      renderClock();
+      renderTimingChrome();
+      renderRecent();
+      if (currentTab === "roster") renderRoster();
+      if (currentTab === "results") renderResults();
+      if (state.startTs) startClockTick();
+    }
+
+    function addRosterEntry(bib, name, age, gender, opts) {
+      opts = opts || {};
+      const n = normBib(bib);
+      if (!n) return { ok: false, reason: "missing-bib" };
+      const existing = lookupRoster(n);
+      if (existing) {
+        if (opts.skipDup) return { ok: false, reason: "dup" };
+        existing.name = name == null ? existing.name : String(name).trim();
+        if (age !== undefined) existing.age = age === "" || age == null ? "" : Number(age);
+        if (gender !== undefined) existing.gender = gender || "";
+        return { ok: true, updated: true };
+      }
+      state.roster.push({
+        bib: n,
+        name: String(name || "").trim(),
+        age: age === "" || age == null || isNaN(Number(age)) ? "" : Number(age),
+        gender: gender || ""
+      });
+      return { ok: true, updated: false };
+    }
+
+    function parseRosterLines(text) {
+      const lines = String(text || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const rows = [];
+      lines.forEach((line, idx) => {
+        let parts;
+        if (line.indexOf(",") !== -1) parts = line.split(",").map((p) => p.trim());
+        else if (line.indexOf("\t") !== -1) parts = line.split("\t").map((p) => p.trim());
+        else parts = line.split(/\s+/);
+        if (!parts.length) return;
+        if (idx === 0 && /bib/i.test(parts[0]) && /name/i.test(parts.join(" "))) return;
+        const bib = parts[0];
+        let gender = "";
+        let age = "";
+        let nameParts = parts.slice(1);
+        if (nameParts.length) {
+          const last = nameParts[nameParts.length - 1];
+          if (/^(F|M|X|Female|Male|Other|Nonbinary)$/i.test(last)) {
+            const g = last.charAt(0).toUpperCase();
+            gender = g === "F" || g === "M" ? g : "X";
+            nameParts = nameParts.slice(0, -1);
+          }
+        }
+        if (nameParts.length && /^\d{1,3}$/.test(nameParts[nameParts.length - 1])) {
+          age = nameParts[nameParts.length - 1];
+          nameParts = nameParts.slice(0, -1);
+        }
+        rows.push({ bib, name: nameParts.join(" "), age, gender });
+      });
+      return rows;
+    }
+
+    function editRoster(bib) {
+      const r = lookupRoster(bib);
+      if (!r) return;
+      openModal({
+        title: "Edit runner",
+        body: '<label class="field">Bib <input id="m-bib" value="' + esc(r.bib) + '" inputmode="numeric"></label>' +
+              '<label class="field" style="margin-top:8px">Name <input id="m-name" value="' + esc(r.name || "") + '"></label>' +
+              '<div class="form-grid" style="margin-top:8px"><label class="field">Age <input id="m-age" value="' + esc(r.age === "" || r.age == null ? "" : r.age) + '" inputmode="numeric"></label>' +
+              '<label class="field">Gender <select id="m-gender"><option value="">—</option><option value="F">F</option><option value="M">M</option><option value="X">X / Other</option></select></label></div>',
+        okText: "Save",
+        onOK: function () {
+          const newBib = normBib(document.getElementById("m-bib").value);
+          if (!newBib) return false;
+          const clash = lookupRoster(newBib);
+          if (clash && normBib(clash.bib) !== normBib(r.bib)) {
+            setStatus("Bib " + newBib + " is already on the roster.", "err");
+            return false;
+          }
+          const old = r.bib;
+          r.bib = newBib;
+          r.name = document.getElementById("m-name").value.trim();
+          const ageVal = document.getElementById("m-age").value.trim();
+          r.age = ageVal === "" ? "" : Number(ageVal);
+          r.gender = document.getElementById("m-gender").value;
+          if (normBib(old) !== newBib) {
+            state.finishes.forEach((f) => { if (bibsEqual(f.bib, old)) f.bib = newBib; });
+          }
+          save();
+          render();
+        },
+        afterOpen: function () { document.getElementById("m-gender").value = r.gender || ""; }
+      });
+    }
+
+    function deleteRoster(bib) {
+      const r = lookupRoster(bib);
+      if (!r) return;
+      openModal({
+        title: "Delete runner?",
+        body: "<p>Remove bib " + esc(r.bib) + (r.name ? " (" + esc(r.name) + ")" : "") + " from the roster? Finish times are kept.</p>",
+        okText: "Delete",
+        danger: true,
+        onOK: function () {
+          state.roster = state.roster.filter((x) => !bibsEqual(x.bib, bib));
+          save();
+          render();
+        }
+      });
+    }
+
+    function editFinish(id) {
+      const f = state.finishes.find((x) => x.id === id);
+      if (!f) return;
+      openModal({
+        title: "Edit finish",
+        body: '<label class="field">Bib <input id="m-bib" value="' + esc(f.bib || "") + '" inputmode="numeric" placeholder="optional"></label>' +
+              '<label class="field" style="margin-top:8px">Time (HH:MM:SS.t) <input id="m-time" value="' + esc(formatTime(f.t)) + '"></label>',
+        okText: "Save",
+        onOK: function () {
+          const newBib = normBib(document.getElementById("m-bib").value);
+          if (newBib && alreadyFinished(newBib) && !bibsEqual(f.bib, newBib)) {
+            alert("Bib " + newBib + " already has a finish time.");
+            return false;
+          }
+          const t = parseTime(document.getElementById("m-time").value);
+          if (t == null) {
+            alert("Enter a time like 00:24:12.3");
+            return false;
+          }
+          f.bib = newBib;
+          f.t = t;
+          save();
+          render();
+        }
+      });
+    }
+
+    function deleteFinish(id) {
+      const rows = decorated();
+      const row = rows.find((r) => r.id === id);
+      if (!row) return;
+      openModal({
+        title: "Delete finish?",
+        body: "<p>Delete place " + row.place + " (" + (row.bib ? "Bib " + esc(row.bib) : "no bib") + (row.name ? ", " + esc(row.name) : "") + ", " + row.time + ")?</p>",
+        okText: "Delete",
+        danger: true,
+        onOK: function () {
+          state.finishes = state.finishes.filter((f) => f.id !== id);
+          if (assigningId === id) assigningId = null;
+          save();
+          render();
+        }
+      });
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+      });
+    }
+
+    function csvEscape(s) {
+      const t = String(s == null ? "" : s);
+      if (/[",\n]/.test(t)) return '"' + t.replace(/"/g, '""') + '"';
+      return t;
+    }
+
+    function buildCsv() {
+      const rows = decorated();
+      const header = ["Place", "Bib", "Name", "Gender", "Age", "Age Group", "Time", "Pace per mile"];
+      const lines = [header.join(",")];
+      rows.forEach((r) => {
+        lines.push([
+          r.place,
+          r.bib,
+          r.name,
+          r.gender,
+          r.age === "" ? "" : r.age,
+          r.ag ? r.ag.label : "",
+          r.time,
+          r.pace
+        ].map(csvEscape).join(","));
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function downloadCsv() {
+      const csv = buildCsv();
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "marlbank-turkey-trot-results.csv";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }
+
+    function openModal(opts) {
+      const backdrop = document.getElementById("modal-backdrop");
+      document.getElementById("modal-title").textContent = opts.title || "";
+      document.getElementById("modal-body").innerHTML = opts.body || "";
+      const ok = document.getElementById("modal-ok");
+      ok.textContent = opts.okText || "OK";
+      ok.className = opts.danger ? "btn-danger" : "btn-primary";
+      modalCallback = opts.onOK || null;
+      backdrop.hidden = false;
+      backdrop.classList.add("show");
+      if (opts.afterOpen) opts.afterOpen();
+      setTimeout(function () {
+        const first = backdrop.querySelector("input, select, button#modal-ok");
+        if (first) first.focus();
+      }, 30);
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById("modal-backdrop");
+      backdrop.classList.remove("show");
+      backdrop.hidden = true;
+      modalCallback = null;
+    }
+
+    function bindEvents() {
+      document.querySelectorAll("nav.tabs button").forEach((b) => {
+        b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
+      });
+      document.getElementById("btn-start").addEventListener("click", startRace);
+      document.getElementById("btn-reset").addEventListener("click", resetRace);
+      document.querySelectorAll(".key[data-digit]").forEach((b) => {
+        b.addEventListener("click", function () { pressDigit(b.getAttribute("data-digit")); });
+      });
+      document.getElementById("key-enter").addEventListener("click", submitEnter);
+      document.getElementById("key-back").addEventListener("click", backspace);
+      document.getElementById("key-back").addEventListener("pointerdown", function () {
+        clearTimeout(backspaceHold);
+        backspaceHold = setTimeout(function () { bibBuffer = ""; updateBibDisplay(); }, 550);
+      });
+      ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => {
+        document.getElementById("key-back").addEventListener(ev, function () { clearTimeout(backspaceHold); });
+      });
+      document.getElementById("btn-nobib").addEventListener("click", finishNoBib);
+      document.getElementById("btn-undo").addEventListener("click", undoLast);
+      document.getElementById("btn-cancel-assign").addEventListener("click", function () {
+        assigningId = null;
+        bibBuffer = "";
+        updateBibDisplay();
+        setStatus("Assignment cancelled. Enter a bib, then ENTER to log a time.", "");
+      });
+      document.getElementById("roster-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const bib = document.getElementById("r-bib").value;
+        const name = document.getElementById("r-name").value;
+        const age = document.getElementById("r-age").value;
+        const gender = document.getElementById("r-gender").value;
+        const res = addRosterEntry(bib, name, age, gender);
+        if (!res.ok && res.reason === "missing-bib") return;
+        if (!res.ok && res.reason === "dup") {
+          openModal({
+            title: "Bib already on the roster",
+            body: "<p>Update the existing runner with this name, age, and gender?</p>",
+            okText: "Update",
+            onOK: function () {
+              addRosterEntry(bib, name, age, gender);
+              save();
+              render();
+              document.getElementById("roster-form").reset();
+            }
+          });
+          return;
+        }
+        save();
+        render();
+        document.getElementById("roster-form").reset();
+        document.getElementById("r-bib").focus();
+      });
+      document.getElementById("btn-paste").addEventListener("click", function () {
+        const rows = parseRosterLines(document.getElementById("roster-paste").value);
+        let added = 0, updated = 0, skipped = 0;
+        rows.forEach((r) => {
+          const res = addRosterEntry(r.bib, r.name, r.age, r.gender);
+          if (!res.ok) { skipped += 1; return; }
+          if (res.updated) updated += 1; else added += 1;
+        });
+        save();
+        render();
+        document.getElementById("paste-status").textContent = "Added " + added + (updated ? ", updated " + updated : "") + (skipped ? ", skipped " + skipped : "") + ".";
+      });
+      document.querySelectorAll(".view-chips button").forEach((b) => {
+        b.addEventListener("click", function () {
+          resultsView = b.getAttribute("data-view");
+          document.querySelectorAll(".view-chips button").forEach((x) => {
+            x.setAttribute("aria-selected", x === b ? "true" : "false");
+          });
+          renderResults();
+        });
+      });
+      document.getElementById("btn-csv").addEventListener("click", downloadCsv);
+      document.getElementById("btn-print").addEventListener("click", function () {
+        resultsView = "age";
+        document.querySelectorAll(".view-chips button").forEach((x) => {
+          x.setAttribute("aria-selected", x.getAttribute("data-view") === "age" ? "true" : "false");
+        });
+        renderResults();
+        const overall = document.createElement("div");
+        overall.className = "group-block";
+        overall.innerHTML = "<h3>Overall</h3>";
+        const root = document.getElementById("results-root");
+        root.insertBefore(tableFor(decorated(), { testId: "print-overall" }), root.firstChild);
+        root.insertBefore(overall, root.firstChild);
+        const women = decorated().filter((r) => r.gender === "F");
+        const men = decorated().filter((r) => r.gender === "M");
+        const wBlock = document.createElement("div");
+        wBlock.className = "group-block";
+        wBlock.innerHTML = "<h3>Women</h3>";
+        wBlock.appendChild(tableFor(women, { renumber: true }));
+        const mBlock = document.createElement("div");
+        mBlock.className = "group-block";
+        mBlock.innerHTML = "<h3>Men</h3>";
+        mBlock.appendChild(tableFor(men, { renumber: true }));
+        if (root.firstChild && root.firstChild.nextSibling) {
+          root.insertBefore(mBlock, root.firstChild.nextSibling.nextSibling);
+          root.insertBefore(wBlock, root.firstChild.nextSibling.nextSibling);
+        }
+        window.print();
+      });
+      document.getElementById("modal-cancel").addEventListener("click", closeModal);
+      document.getElementById("modal-ok").addEventListener("click", function () {
+        if (modalCallback) {
+          const keep = modalCallback() === false;
+          if (!keep) closeModal();
+        } else closeModal();
+      });
+      document.getElementById("modal-backdrop").addEventListener("click", function (e) {
+        if (e.target.id === "modal-backdrop") closeModal();
+      });
+      window.addEventListener("keydown", function (e) {
+        if (!document.getElementById("modal-backdrop").hidden) {
+          if (e.key === "Escape") { closeModal(); e.preventDefault(); }
+          return;
+        }
+        if (currentTab !== "timing") return;
+        if (e.target && e.target.closest && e.target.closest("input, textarea, select")) return;
+        if (e.key >= "0" && e.key <= "9") { pressDigit(e.key); e.preventDefault(); }
+        else if (e.key === "Enter") { submitEnter(); e.preventDefault(); }
+        else if (e.key === "Backspace") { backspace(); e.preventDefault(); }
+        else if (e.key === "Escape" && assigningId) {
+          document.getElementById("btn-cancel-assign").click();
+          e.preventDefault();
+        }
+      });
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") {
+          renderClock();
+          if (state.startTs) requestWakeLock();
+        }
+      });
+      window.addEventListener("beforeunload", function (e) {
+        if (state.startTs || state.finishes.length) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+    }
+
+    function init() {
+      state = load();
+      bindEvents();
+      render();
+      if (state.startTs) requestWakeLock();
+      if (state.startTs) setStatus("Race restored. Clock is still running from the saved start time.", "ok");
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
