@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="inline-roster-20261127">
+<html lang="en" data-build="roster-sync-20261127">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -612,7 +612,7 @@
 
     @media print {
       body { background: #fff; padding: 0; color: #000; }
-      header.app-header nav, .btn-start, .btn-reset, .pad-card, .timing-extra,
+      header.app-header nav, .sync-bar, .btn-start, .btn-reset, .pad-card, .timing-extra,
       .results-actions, .view-chips, .tiny-actions, #tab-timing, #tab-roster,
       .row-actions, textarea, .form-grid, .modal-backdrop { display: none !important; }
       #tab-results.panel { display: block !important; }
@@ -623,6 +623,46 @@
       .results-wrap { display: block !important; overflow: visible; }
       .result-cards, .tiny-actions { display: none !important; }
       table { min-width: 0; }
+    }
+
+    .sync-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-weight: 650;
+      font-size: 0.92rem;
+    }
+    .sync-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #7a6a58;
+      flex: 0 0 auto;
+    }
+    .sync-bar.online .sync-dot { background: var(--ok); box-shadow: 0 0 0 3px rgba(30,107,58,0.18); }
+    .sync-bar.pending .sync-dot { background: var(--pumpkin); }
+    .sync-bar.offline .sync-dot { background: #7a6a58; }
+    .sync-bar.error .sync-dot { background: var(--danger); }
+    #sync-label { flex: 1 1 180px; color: var(--ink); }
+    #btn-race-code {
+      background: var(--forest);
+      color: #fff;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 800;
+      min-height: 40px;
+    }
+    #code-error { color: var(--danger); font-weight: 700; min-height: 1.2em; margin: 8px 0; }
+    #race-code-input {
+      font-size: 1.4rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-weight: 800;
+      text-align: center;
     }
   </style>
 </head>
@@ -650,6 +690,11 @@
       <button type="button" role="tab" id="tabbtn-roster" data-tab="roster" aria-selected="false" data-testid="tab-roster">Roster</button>
       <button type="button" role="tab" id="tabbtn-results" data-tab="results" aria-selected="false" data-testid="tab-results">Results</button>
     </nav>
+    <div class="sync-bar" id="sync-bar" data-testid="sync-bar">
+      <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
+      <span id="sync-label" data-testid="sync-label">Roster stays on this device until you enter the race code.</span>
+      <button type="button" id="btn-race-code" data-testid="btn-race-code">Enter race code</button>
+    </div>
   </header>
 
   <main>
@@ -771,6 +816,21 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="code-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="code-title">
+      <h2 id="code-title">Enter the race code</h2>
+      <p>This shared code lets another device update the same roster. Finish times stay only on the timing device.</p>
+      <label class="field">Race code
+        <input id="race-code-input" data-testid="race-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12">
+      </label>
+      <div id="code-error" data-testid="code-error"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="race-code-cancel" data-testid="race-code-cancel">Cancel</button>
+        <button type="button" class="btn-primary" id="race-code-save" data-testid="race-code-save">Save and sync</button>
+      </div>
+    </div>
+  </div>
+
   <script>
   (function () {
     const KEY = "marlbank-turkey-trot-v1";
@@ -812,8 +872,14 @@
         bib: r.bib == null ? "" : String(r.bib),
         name: r.name || "",
         age: r.age === "" || r.age == null || isNaN(Number(r.age)) ? "" : Number(r.age),
-        gender: r.gender || ""
+        gender: r.gender || "",
+        updatedAt: Number(r.updatedAt) > 0 ? Number(r.updatedAt) : 1,
+        deleted: !!r.deleted
       };
+    }
+
+    function liveRoster() {
+      return state.roster.filter(function (r) { return !r.deleted; });
     }
 
     function isMissingAG(r) {
@@ -823,7 +889,7 @@
     }
 
     function usedBibSet() {
-      return new Set(state.roster.map(function (r) { return normBib(r.bib); }).filter(Boolean));
+      return new Set(liveRoster().map(function (r) { return normBib(r.bib); }).filter(Boolean));
     }
 
     function nextAvailableBib(start, used) {
@@ -923,7 +989,7 @@
     function lookupRoster(bib) {
       const n = normBib(bib);
       if (!n) return null;
-      return state.roster.find((r) => normBib(r.bib) === n) || null;
+      return state.roster.find((r) => !r.deleted && normBib(r.bib) === n) || null;
     }
 
     function ageGroupOf(age) {
@@ -1255,7 +1321,7 @@
     }
 
     function updateMissingBadge() {
-      const n = state.roster.filter(isMissingAG).length;
+      const n = liveRoster().filter(isMissingAG).length;
       const el = document.getElementById("missing-count");
       if (!el) return;
       el.textContent = n + " missing age/gender";
@@ -1264,11 +1330,12 @@
       if (filt && rosterFilter !== "missing") {
         filt.textContent = "Show missing age/gender (" + n + ")";
       } else if (filt) {
-        filt.textContent = "Show all runners (" + state.roster.length + ")";
+        filt.textContent = "Show all runners (" + liveRoster().length + ")";
       }
     }
 
     function runnerVisible(r) {
+      if (r.deleted) return false;
       if (rosterFilter === "missing" && !isMissingAG(r)) return false;
       const q = (rosterQuery || "").trim().toLowerCase();
       if (!q) return true;
@@ -1325,15 +1392,16 @@
       if (normBib(old) && normBib(old) !== newBib) {
         state.finishes.forEach(function (f) { if (bibsEqual(f.bib, old)) f.bib = newBib; });
       }
+      touchRunner(r);
       save();
     }
 
     function renderRoster() {
-      document.getElementById("roster-heading").textContent = "Roster (" + state.roster.length + ")";
+      document.getElementById("roster-heading").textContent = "Roster (" + liveRoster().length + ")";
       updateMissingBadge();
       const root = document.getElementById("roster-list");
       root.innerHTML = "";
-      if (!state.roster.length) {
+      if (!liveRoster().length) {
         root.innerHTML = '<div class="empty">No runners registered yet. Paste a names list or add someone above.</div>';
         return;
       }
@@ -1372,6 +1440,7 @@
         name.addEventListener("input", function () {
           r.name = name.value.trim();
           if (r.name) el.setAttribute("data-name", r.name);
+          touchRunner(r);
           save();
         });
         const age = document.createElement("input");
@@ -1384,6 +1453,7 @@
         age.addEventListener("input", function () {
           const v = age.value.trim();
           r.age = v === "" || isNaN(Number(v)) ? "" : Number(v);
+          touchRunner(r);
           save();
           refreshRowMissing(el, r);
           updateMissingBadge();
@@ -1391,6 +1461,7 @@
         const toggles = makeGenderToggles(r.gender || "", function (g, wrap) {
           r.gender = g;
           setPressed(wrap, g);
+          touchRunner(r);
           save();
           refreshRowMissing(el, r);
           updateMissingBadge();
@@ -1598,16 +1669,21 @@
           existing.name = name == null ? existing.name : nm;
           if (age !== undefined) existing.age = age === "" || age == null || isNaN(Number(age)) ? "" : Number(age);
           if (gender !== undefined) existing.gender = gender || "";
+          touchRunner(existing);
           return { ok: true, updated: true };
         }
       }
-      state.roster.push({
+      const rec = {
         id: newId(),
         bib: n,
         name: nm,
         age: age === "" || age == null || isNaN(Number(age)) ? "" : Number(age),
-        gender: gender || ""
-      });
+        gender: gender || "",
+        updatedAt: Date.now(),
+        deleted: false
+      };
+      state.roster.push(rec);
+      touchRunner(rec);
       return { ok: true, updated: false };
     }
 
@@ -1701,7 +1777,8 @@
         okText: "Delete",
         danger: true,
         onOK: function () {
-          state.roster = state.roster.filter(function (x) { return x.id !== id; });
+          r.deleted = true;
+          touchRunner(r);
           save();
           render();
         }
@@ -1985,7 +2062,306 @@
       });
     }
 
+    const SYNC_API = "https://marlbank-turkey-trot-api.useful-plays.workers.dev/roster";
+    const CODE_KEY = "marlbank-turkey-trot-race-code";
+    const SYNC_META_KEY = "marlbank-turkey-trot-sync-meta";
+    let needsPush = false;
+    let syncInFlight = false;
+    let pullTimer = null;
+    let pushTimer = null;
+    let lastSyncedAt = null;
+    let lastSyncError = null;
+    let syncState = "idle";
+
+    try {
+      const meta = JSON.parse(localStorage.getItem(SYNC_META_KEY) || "null");
+      if (meta && meta.lastSyncedAt) lastSyncedAt = meta.lastSyncedAt;
+    } catch (e) {}
+
+    function getStoredCode() {
+      try { return (localStorage.getItem(CODE_KEY) || "").trim(); }
+      catch (e) { return ""; }
+    }
+
+    function setStoredCode(code) {
+      try {
+        if (code) localStorage.setItem(CODE_KEY, code);
+        else localStorage.removeItem(CODE_KEY);
+      } catch (e) {}
+    }
+
+    function rememberSyncMeta() {
+      try { localStorage.setItem(SYNC_META_KEY, JSON.stringify({ lastSyncedAt: lastSyncedAt })); }
+      catch (e) {}
+    }
+
+    function touchRunner(r) {
+      if (!r) return;
+      r.updatedAt = Date.now();
+      needsPush = true;
+      schedulePush();
+      updateSyncUi();
+    }
+
+    function payloadRunners() {
+      return state.roster.map(function (r) {
+        return {
+          id: r.id,
+          bib: r.bib || "",
+          name: r.name || "",
+          age: r.age === "" || r.age == null ? "" : r.age,
+          gender: r.gender || "",
+          updatedAt: Number(r.updatedAt) || 1,
+          deleted: !!r.deleted
+        };
+      });
+    }
+
+    function authHeaders() {
+      const h = { "X-Race-Code": getStoredCode(), "Accept": "application/json" };
+      return h;
+    }
+
+    async function apiGet() {
+      const res = await fetch(SYNC_API, { method: "GET", headers: authHeaders(), cache: "no-store" });
+      return res;
+    }
+
+    async function apiPost(runners) {
+      const res = await fetch(SYNC_API, {
+        method: "POST",
+        headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+        body: JSON.stringify({ runners: runners }),
+        cache: "no-store"
+      });
+      return res;
+    }
+
+    function mergeRunners(incoming) {
+      const map = {};
+      state.roster.forEach(function (r) { map[r.id] = r; });
+      let applied = 0;
+      (incoming || []).forEach(function (s) {
+        const rec = migrateRunner(s);
+        const local = map[rec.id];
+        if (!local || rec.updatedAt > (Number(local.updatedAt) || 0)) {
+          map[rec.id] = rec;
+          applied += 1;
+        } else if ((Number(local.updatedAt) || 0) > rec.updatedAt) {
+          needsPush = true;
+        }
+      });
+      state.roster = Object.values(map);
+      return applied;
+    }
+
+    function hasLiveData() {
+      return liveRoster().length > 0;
+    }
+
+    function serverIsEmpty(runners) {
+      return !(runners || []).some(function (r) { return r && !r.deleted; });
+    }
+
+    async function syncOnce(opts) {
+      opts = opts || {};
+      const code = getStoredCode();
+      if (!code) return;
+      if (syncInFlight) return;
+      syncInFlight = true;
+      if (opts.push || needsPush) syncState = "pending";
+      else syncState = "online";
+      updateSyncUi();
+      try {
+        const got = await apiGet();
+        if (got.status === 401) {
+          lastSyncError = "bad-code";
+          syncState = "error";
+          updateSyncUi();
+          return;
+        }
+        if (!got.ok) throw new Error("http " + got.status);
+        const data = await got.json();
+        const incoming = Array.isArray(data.runners) ? data.runners : [];
+        lastSyncError = null;
+        if (serverIsEmpty(incoming) && hasLiveData()) needsPush = true;
+        mergeRunners(incoming);
+        save();
+        refreshRosterViews();
+        if (needsPush || opts.push) {
+          const posted = await apiPost(payloadRunners());
+          if (posted.status === 401) {
+            lastSyncError = "bad-code";
+            syncState = "error";
+            updateSyncUi();
+            return;
+          }
+          if (!posted.ok) throw new Error("http " + posted.status);
+          const back = await posted.json();
+          mergeRunners(Array.isArray(back.runners) ? back.runners : []);
+          needsPush = false;
+          save();
+          refreshRosterViews();
+        }
+        lastSyncedAt = Date.now();
+        rememberSyncMeta();
+        syncState = "online";
+      } catch (e) {
+        syncState = "offline";
+        lastSyncError = "network";
+      } finally {
+        syncInFlight = false;
+        updateSyncUi();
+      }
+    }
+
+    function refreshRosterViews() {
+      const active = document.activeElement;
+      const inRow = active && active.closest && active.closest('[data-testid="roster-row"]');
+      if (inRow) return;
+      if (currentTab === "roster") renderRoster();
+      if (currentTab === "results") renderResults();
+    }
+
+    function schedulePush() {
+      if (!getStoredCode()) return;
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(function () { syncOnce({ push: true }); }, 400);
+    }
+
+    function startSyncLoop(immediate) {
+      stopSyncLoop();
+      if (!getStoredCode()) return;
+      if (immediate) syncOnce({ push: needsPush });
+      pullTimer = setInterval(function () { syncOnce({}); }, 10000);
+    }
+
+    function stopSyncLoop() {
+      if (pullTimer) { clearInterval(pullTimer); pullTimer = null; }
+    }
+
+    function formatSyncTime(ts) {
+      if (!ts) return "";
+      try {
+        return new Date(ts).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      } catch (e) { return ""; }
+    }
+
+    function updateSyncUi() {
+      const bar = document.getElementById("sync-bar");
+      const label = document.getElementById("sync-label");
+      const btn = document.getElementById("btn-race-code");
+      if (!bar || !label) return;
+      bar.classList.remove("online", "offline", "pending", "error");
+      const code = getStoredCode();
+      if (!code) {
+        bar.classList.add("offline");
+        label.textContent = "Roster stays on this device until you enter the race code.";
+        if (btn) btn.textContent = "Enter race code";
+        return;
+      }
+      if (btn) btn.textContent = "Change race code";
+      if (lastSyncError === "bad-code") {
+        bar.classList.add("error");
+        label.textContent = "Race code not accepted. Check the code and try again.";
+        return;
+      }
+      if (syncState === "offline" || lastSyncError === "network" || (typeof navigator !== "undefined" && navigator.onLine === false)) {
+        bar.classList.add("offline");
+        label.textContent = needsPush
+          ? "Offline · roster changes will sync when you're back online."
+          : "Offline · last roster sync " + (formatSyncTime(lastSyncedAt) || "hasn't happened yet") + ".";
+        return;
+      }
+      if (syncState === "pending" || (needsPush && syncInFlight)) {
+        bar.classList.add("pending");
+        label.textContent = "Saving roster changes…";
+        return;
+      }
+      bar.classList.add("online");
+      label.textContent = lastSyncedAt
+        ? "Roster synced · " + formatSyncTime(lastSyncedAt)
+        : "Roster sync is on.";
+    }
+
+    function openCodeModal() {
+      const backdrop = document.getElementById("code-backdrop");
+      document.getElementById("code-error").textContent = "";
+      document.getElementById("race-code-input").value = getStoredCode();
+      backdrop.hidden = false;
+      backdrop.classList.add("show");
+      setTimeout(function () { document.getElementById("race-code-input").focus(); }, 30);
+    }
+
+    function closeCodeModal() {
+      const backdrop = document.getElementById("code-backdrop");
+      backdrop.classList.remove("show");
+      backdrop.hidden = true;
+    }
+
+    async function saveRaceCode() {
+      const input = document.getElementById("race-code-input");
+      const err = document.getElementById("code-error");
+      const code = (input.value || "").trim().toUpperCase();
+      err.textContent = "";
+      if (!code) {
+        err.textContent = "Enter the race code.";
+        return;
+      }
+      setStoredCode(code);
+      try {
+        const res = await fetch(SYNC_API, { method: "GET", headers: { "X-Race-Code": code, "Accept": "application/json" }, cache: "no-store" });
+        if (res.status === 401) {
+          setStoredCode("");
+          lastSyncError = "bad-code";
+          err.textContent = "That code was not accepted.";
+          updateSyncUi();
+          return;
+        }
+        if (!res.ok) throw new Error("http " + res.status);
+        lastSyncError = null;
+        closeCodeModal();
+        startSyncLoop(true);
+        updateSyncUi();
+      } catch (e) {
+        err.textContent = "Can't reach the sync service right now. The code was saved and will be tried again when you're online.";
+        closeCodeModal();
+        startSyncLoop(false);
+        updateSyncUi();
+      }
+    }
+
+    function bindSync() {
+      document.getElementById("btn-race-code").addEventListener("click", openCodeModal);
+      document.getElementById("race-code-cancel").addEventListener("click", closeCodeModal);
+      document.getElementById("race-code-save").addEventListener("click", saveRaceCode);
+      document.getElementById("race-code-input").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); saveRaceCode(); }
+        if (e.key === "Escape") closeCodeModal();
+      });
+      document.getElementById("code-backdrop").addEventListener("click", function (e) {
+        if (e.target.id === "code-backdrop") closeCodeModal();
+      });
+      window.addEventListener("online", function () {
+        lastSyncError = lastSyncError === "network" ? null : lastSyncError;
+        updateSyncUi();
+        if (getStoredCode()) syncOnce({ push: needsPush });
+      });
+      window.addEventListener("offline", function () {
+        syncState = "offline";
+        lastSyncError = "network";
+        updateSyncUi();
+      });
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible" && getStoredCode()) syncOnce({});
+      });
+      window.addEventListener("focus", function () {
+        if (getStoredCode()) syncOnce({});
+      });
+    }
+
     function resetQuickAdd() {
+
       document.getElementById("roster-form").reset();
       quickGender = "";
       document.getElementById("r-gender").value = "";
@@ -1997,9 +2373,12 @@
       state = load();
       save();
       bindEvents();
+      bindSync();
       render();
+      updateSyncUi();
       if (state.startTs) requestWakeLock();
       if (state.startTs) setStatus("Race restored. Clock is still running from the saved start time.", "ok");
+      if (getStoredCode()) startSyncLoop(true);
     }
 
     init();
