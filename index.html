@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-build="inline-roster-20261127">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -341,16 +341,136 @@
     .row-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .row-actions button { padding: 12px 16px; }
 
-    .roster-list { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
-    .roster-row {
+    .roster-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .roster-heading-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .roster-heading-row h2 { margin-bottom: 0; }
+    .missing-count {
+      font-weight: 750;
+      color: var(--pumpkin-dark);
+      font-size: 0.95rem;
+    }
+    .missing-count.zero { color: var(--ok); }
+    .roster-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 12px 0;
+    }
+    .roster-toolbar input[type="search"] { flex: 1 1 200px; min-height: 48px; }
+    #filter-missing {
+      background: #fff3e8;
+      color: var(--pumpkin-dark);
+      border: 2px solid #e7b080;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-weight: 800;
+      min-height: 48px;
+    }
+    #filter-missing[aria-pressed="true"] {
+      background: var(--pumpkin);
+      color: #fff;
+      border-color: var(--pumpkin-dark);
+    }
+    .auto-bib-row { align-items: center; }
+    .auto-bib {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--ink);
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 0.95rem;
+    }
+    .auto-bib input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--forest); }
+    #auto-bib-start { width: 88px; min-height: 48px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .roster-quick-add {
       display: grid;
-      grid-template-columns: 64px 1fr auto;
+      grid-template-columns: 90px 1fr 80px auto auto;
+      gap: 8px;
+      align-items: center;
+      background: #fff3e8;
+      border: 2px dashed #e7b080;
+      border-radius: 14px;
+      padding: 10px;
+      margin-top: 4px;
+    }
+    .roster-quick-add input { min-height: 48px; }
+    .roster-editor-row {
+      display: grid;
+      grid-template-columns: 90px 1fr 80px auto auto;
       gap: 8px;
       align-items: center;
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
     }
-    .roster-row .bib { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .roster-editor-row.missing, .roster-quick-add.missing {
+      background: #fff3e8;
+      border-color: #e7b080;
+    }
+    .roster-editor-row input, .roster-quick-add input {
+      min-height: 48px;
+      padding: 10px 8px;
+      font-size: 1rem;
+    }
+    .roster-editor-row .edit-bib { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .gender-toggles { display: flex; gap: 6px; }
+    .gender-toggles button {
+      min-width: 52px;
+      min-height: 48px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      border-radius: 12px;
+      border: 2px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+    }
+    .gender-toggles button[aria-pressed="true"] {
+      background: var(--clock);
+      color: #fff8ee;
+      border-color: var(--clock);
+    }
+    .roster-editor-row .btn-del {
+      min-height: 48px;
+      min-width: 64px;
+      border-radius: 12px;
+      background: #efe3d3;
+      color: var(--cranberry);
+      font-weight: 800;
+    }
+    .results-note {
+      background: #fff3e8;
+      border: 1px solid #e7b080;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 0 0 12px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+    @media (max-width: 799px) {
+      .roster-quick-add, .roster-editor-row {
+        grid-template-columns: 80px 1fr 70px;
+      }
+      .roster-quick-add .gender-toggles,
+      .roster-editor-row .gender-toggles,
+      .roster-quick-add [data-testid="roster-add"],
+      .roster-editor-row .btn-del {
+        grid-column: 1 / -1;
+      }
+      .roster-quick-add [data-testid="roster-add"] { min-height: 48px; }
+    }
+    @media (min-width: 800px) {
+      .roster-quick-add [data-testid="roster-add"] { min-height: 48px; padding: 12px 16px; }
+    }
     .muted { color: var(--muted); }
     .tiny-actions { display: flex; gap: 6px; }
     .tiny-actions button {
@@ -579,42 +699,41 @@
 
     <section id="tab-roster" class="panel" role="tabpanel" hidden>
       <div class="card">
-        <h2>Add a runner</h2>
-        <p class="help">Register before the start, or add bibs and names on the fly. One bib per runner.</p>
-        <form id="roster-form" class="form-grid four" autocomplete="off">
-          <label class="field">Bib
-            <input id="r-bib" name="bib" inputmode="numeric" required data-testid="roster-bib">
-          </label>
-          <label class="field">Name
-            <input id="r-name" name="name" data-testid="roster-name">
-          </label>
-          <label class="field">Age
-            <input id="r-age" name="age" inputmode="numeric" data-testid="roster-age">
-          </label>
-          <label class="field">Gender
-            <select id="r-gender" name="gender" data-testid="roster-gender">
-              <option value="">—</option>
-              <option value="F">F</option>
-              <option value="M">M</option>
-              <option value="X">X / Other</option>
-            </select>
-          </label>
-        </form>
-        <div class="row-actions">
-          <button type="submit" form="roster-form" class="btn-primary" data-testid="roster-add">Add to roster</button>
-        </div>
-      </div>
-      <div class="card">
         <h2>Paste a list</h2>
-        <p class="help">One runner per line: bib, name, age, gender. Commas, tabs, or spaces are fine. A header row is skipped.</p>
-        <textarea id="roster-paste" data-testid="roster-paste" placeholder="101, Maya Chen, 34, F&#10;102, Tom Ruiz, 42, M"></textarea>
-        <div class="row-actions">
+        <p class="help">Names only is fine — one name per line, with or without a header. Bibs, ages, and genders are all optional. If you have more columns, commas, tabs, or spaces still work.</p>
+        <textarea id="roster-paste" data-testid="roster-paste" placeholder="Maya Chen&#10;Tom Ruiz&#10;Sam Lee"></textarea>
+        <div class="row-actions auto-bib-row">
+          <label class="auto-bib field" style="text-transform:none;letter-spacing:0">
+            <input type="checkbox" id="auto-bibs" data-testid="auto-bibs" checked>
+            Auto-assign bibs starting at
+          </label>
+          <input type="number" id="auto-bib-start" data-testid="auto-bib-start" value="1" min="1" inputmode="numeric" aria-label="Auto-assign bibs starting at">
           <button type="button" class="btn-secondary" id="btn-paste" data-testid="roster-paste-btn">Add pasted runners</button>
         </div>
-        <div class="timing-status" id="paste-status"></div>
+        <div class="timing-status" id="paste-status" data-testid="paste-status"></div>
       </div>
       <div class="card">
-        <h2 id="roster-heading">Roster (0)</h2>
+        <div class="roster-heading-row">
+          <h2 id="roster-heading">Roster (0)</h2>
+          <span class="missing-count" id="missing-count" data-testid="missing-count">0 missing age/gender</span>
+        </div>
+        <p class="help">Tap a field to edit — changes save instantly. Use the F / M / — buttons to set gender.</p>
+        <div class="roster-toolbar">
+          <input type="search" id="roster-search" data-testid="roster-search" placeholder="Search name or bib" autocomplete="off">
+          <button type="button" id="filter-missing" data-testid="filter-missing" aria-pressed="false">Show missing age/gender</button>
+        </div>
+        <form id="roster-form" class="roster-quick-add" autocomplete="off" data-testid="roster-quick-add">
+          <input id="r-bib" name="bib" inputmode="numeric" placeholder="Bib" data-testid="roster-bib" aria-label="Bib">
+          <input id="r-name" name="name" placeholder="Name" data-testid="roster-name" aria-label="Name">
+          <input id="r-age" name="age" inputmode="numeric" placeholder="Age" data-testid="roster-age" aria-label="Age">
+          <div class="gender-toggles" id="quick-gender" role="group" aria-label="Gender">
+            <button type="button" data-testid="quick-gender-F" data-gender="F">F</button>
+            <button type="button" data-testid="quick-gender-M" data-gender="M">M</button>
+            <button type="button" data-testid="quick-gender-blank" data-gender="" aria-pressed="true">—</button>
+          </div>
+          <input type="hidden" id="r-gender" name="gender" value="" data-testid="roster-gender">
+          <button type="submit" class="btn-primary" data-testid="roster-add">Add</button>
+        </form>
         <div class="roster-list" id="roster-list" data-testid="roster-list"></div>
       </div>
     </section>
@@ -622,14 +741,16 @@
     <section id="tab-results" class="panel" role="tabpanel" hidden>
       <div class="card">
         <h2>Results</h2>
-        <p class="help">5 kilometers (3.10686 miles). Places are by finish time. Open a row to fix a bib or time.</p>
+        <p class="help">5 kilometers (3.10686 miles). Places are by finish time. Open a row to fix a bib or time. Runners without a gender stay in Overall and under Unspecified. Runners without an age are left out of age groups only.</p>
         <div class="view-chips" role="tablist" aria-label="Result views">
           <button type="button" data-view="overall" aria-selected="true" data-testid="view-overall">Overall</button>
           <button type="button" data-view="F" aria-selected="false" data-testid="view-women">Women</button>
           <button type="button" data-view="M" aria-selected="false" data-testid="view-men">Men</button>
+          <button type="button" data-view="U" aria-selected="false" data-testid="view-unspecified">Unspecified</button>
           <button type="button" data-view="X" aria-selected="false" data-testid="view-other">Other</button>
           <button type="button" data-view="age" aria-selected="false" data-testid="view-age">Age groups</button>
         </div>
+        <p class="results-note" id="results-note" data-testid="results-note" hidden></p>
         <div class="results-actions">
           <button type="button" class="btn-primary" id="btn-csv" data-testid="btn-csv">Download CSV</button>
           <button type="button" class="btn-secondary" id="btn-print" data-testid="btn-print">Print results</button>
@@ -664,13 +785,16 @@
       { id: "60-69", label: "60–69", min: 60, max: 69 },
       { id: "70p", label: "70 & over", min: 70, max: 200 }
     ];
-    const GENDER_LABEL = { F: "Women", M: "Men", X: "Other" };
+    const GENDER_LABEL = { F: "Women", M: "Men", X: "Other", "": "Unspecified" };
 
     let state = defaultState();
     let bibBuffer = "";
     let assigningId = null;
     let currentTab = "timing";
     let resultsView = "overall";
+    let rosterFilter = "all";
+    let rosterQuery = "";
+    let quickGender = "";
     let clockTimer = null;
     let wakeLock = null;
     let statusTimer = null;
@@ -681,15 +805,59 @@
       return { startTs: null, finishes: [], roster: [] };
     }
 
+    function migrateRunner(r) {
+      r = r || {};
+      return {
+        id: r.id || newId(),
+        bib: r.bib == null ? "" : String(r.bib),
+        name: r.name || "",
+        age: r.age === "" || r.age == null || isNaN(Number(r.age)) ? "" : Number(r.age),
+        gender: r.gender || ""
+      };
+    }
+
+    function isMissingAG(r) {
+      const noAge = r.age === "" || r.age == null || isNaN(Number(r.age));
+      const noGender = !r.gender;
+      return noAge || noGender;
+    }
+
+    function usedBibSet() {
+      return new Set(state.roster.map(function (r) { return normBib(r.bib); }).filter(Boolean));
+    }
+
+    function nextAvailableBib(start, used) {
+      used = used || usedBibSet();
+      let n = parseInt(start, 10);
+      if (!isFinite(n) || n < 1) n = 1;
+      while (used.has(String(n))) n += 1;
+      return n;
+    }
+
+    function assignMissingBibs(rows, start) {
+      const used = usedBibSet();
+      rows.forEach(function (row) {
+        if (normBib(row.bib)) {
+          used.add(normBib(row.bib));
+          return;
+        }
+        const n = nextAvailableBib(start, used);
+        row.bib = String(n);
+        used.add(String(n));
+        start = n + 1;
+      });
+    }
+
     function load() {
       try {
         const raw = localStorage.getItem(KEY);
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
+        const roster = Array.isArray(parsed.roster) ? parsed.roster.map(migrateRunner) : [];
         return {
           startTs: typeof parsed.startTs === "number" ? parsed.startTs : null,
           finishes: Array.isArray(parsed.finishes) ? parsed.finishes : [],
-          roster: Array.isArray(parsed.roster) ? parsed.roster : []
+          roster: roster
         };
       } catch (e) {
         return defaultState();
@@ -787,7 +955,7 @@
       return rows;
     }
 
-    function genderWord(g) { return GENDER_LABEL[g] || "Open"; }
+    function genderWord(g) { return Object.prototype.hasOwnProperty.call(GENDER_LABEL, g) ? GENDER_LABEL[g] : "Open"; }
 
     function newId() {
       if (crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -1086,47 +1254,158 @@
       });
     }
 
+    function updateMissingBadge() {
+      const n = state.roster.filter(isMissingAG).length;
+      const el = document.getElementById("missing-count");
+      if (!el) return;
+      el.textContent = n + " missing age/gender";
+      el.classList.toggle("zero", n === 0);
+      const filt = document.getElementById("filter-missing");
+      if (filt && rosterFilter !== "missing") {
+        filt.textContent = "Show missing age/gender (" + n + ")";
+      } else if (filt) {
+        filt.textContent = "Show all runners (" + state.roster.length + ")";
+      }
+    }
+
+    function runnerVisible(r) {
+      if (rosterFilter === "missing" && !isMissingAG(r)) return false;
+      const q = (rosterQuery || "").trim().toLowerCase();
+      if (!q) return true;
+      return (r.name || "").toLowerCase().indexOf(q) !== -1 || String(r.bib || "").toLowerCase().indexOf(q) !== -1;
+    }
+
+    function refreshRowMissing(el, r) {
+      el.classList.toggle("missing", isMissingAG(r));
+    }
+
+    function makeGenderToggles(selected, onPick) {
+      const wrap = document.createElement("div");
+      wrap.className = "gender-toggles";
+      wrap.setAttribute("role", "group");
+      wrap.setAttribute("aria-label", "Gender");
+      const opts = ["F", "M", ""];
+      if (selected === "X") opts.push("X");
+      opts.forEach(function (g) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = g || "—";
+        b.setAttribute("data-gender", g);
+        b.setAttribute("aria-pressed", selected === g ? "true" : "false");
+        if (g) b.setAttribute("data-testid", "gender-" + g);
+        else b.setAttribute("data-testid", "gender-blank");
+        b.addEventListener("click", function () { onPick(g, wrap); });
+        wrap.appendChild(b);
+      });
+      return wrap;
+    }
+
+    function setPressed(wrap, g) {
+      wrap.querySelectorAll("button").forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-gender") === g ? "true" : "false");
+      });
+    }
+
+    function applyBibEdit(r, input) {
+      const newBib = normBib(input.value);
+      if (newBib) {
+        const clash = lookupRoster(newBib);
+        if (clash && clash.id !== r.id) {
+          input.value = r.bib || "";
+          openModal({
+            title: "Bib already used",
+            body: "<p>Bib " + esc(newBib) + " is already on the roster.</p>",
+            okText: "OK"
+          });
+          return;
+        }
+      }
+      const old = r.bib;
+      r.bib = newBib;
+      if (normBib(old) && normBib(old) !== newBib) {
+        state.finishes.forEach(function (f) { if (bibsEqual(f.bib, old)) f.bib = newBib; });
+      }
+      save();
+    }
+
     function renderRoster() {
       document.getElementById("roster-heading").textContent = "Roster (" + state.roster.length + ")";
+      updateMissingBadge();
       const root = document.getElementById("roster-list");
       root.innerHTML = "";
       if (!state.roster.length) {
-        root.innerHTML = '<div class="empty">No runners registered yet.</div>';
+        root.innerHTML = '<div class="empty">No runners registered yet. Paste a names list or add someone above.</div>';
         return;
       }
-      const list = state.roster.slice().sort((a, b) => Number(normBib(a.bib)) - Number(normBib(b.bib)) || String(a.bib).localeCompare(String(b.bib)));
-      list.forEach((r) => {
+      const list = state.roster.filter(runnerVisible).slice().sort(function (a, b) {
+        const ab = normBib(a.bib), bb = normBib(b.bib);
+        if (ab && bb) return (Number(ab) - Number(bb)) || ab.localeCompare(bb);
+        if (ab && !bb) return -1;
+        if (!ab && bb) return 1;
+        return (a.name || "").localeCompare(b.name || "");
+      });
+      if (!list.length) {
+        root.innerHTML = '<div class="empty">No runners match this search or filter.</div>';
+        return;
+      }
+      list.forEach(function (r) {
         const el = document.createElement("div");
-        el.className = "roster-row";
-        const bib = document.createElement("div");
-        bib.className = "bib";
-        bib.textContent = r.bib;
-        const info = document.createElement("div");
-        const nm = document.createElement("div");
-        nm.style.fontWeight = "700";
-        nm.textContent = r.name || "—";
-        const meta = document.createElement("div");
-        meta.className = "muted";
-        const ag = ageGroupOf(r.age);
-        meta.textContent = [r.gender || "", r.age !== "" && r.age != null ? "Age " + r.age : "", ag ? ag.label : ""].filter(Boolean).join(" · ") || "No age or gender";
-        info.appendChild(nm);
-        info.appendChild(meta);
-        const actions = document.createElement("div");
-        actions.className = "tiny-actions";
-        const ed = document.createElement("button");
-        ed.type = "button";
-        ed.textContent = "Edit";
-        ed.addEventListener("click", function () { editRoster(r.bib); });
+        el.className = "roster-editor-row" + (isMissingAG(r) ? " missing" : "");
+        el.setAttribute("data-testid", "roster-row");
+        el.setAttribute("data-id", r.id);
+        if (r.bib) el.setAttribute("data-bib", r.bib);
+        if (r.name) el.setAttribute("data-name", r.name);
+        const bib = document.createElement("input");
+        bib.className = "edit-bib";
+        bib.setAttribute("data-testid", "edit-bib");
+        bib.setAttribute("aria-label", "Bib");
+        bib.setAttribute("inputmode", "numeric");
+        bib.placeholder = "Bib";
+        bib.value = r.bib || "";
+        bib.addEventListener("change", function () { applyBibEdit(r, bib); });
+        const name = document.createElement("input");
+        name.className = "edit-name";
+        name.setAttribute("data-testid", "edit-name");
+        name.setAttribute("aria-label", "Name");
+        name.placeholder = "Name";
+        name.value = r.name || "";
+        name.addEventListener("input", function () {
+          r.name = name.value.trim();
+          if (r.name) el.setAttribute("data-name", r.name);
+          save();
+        });
+        const age = document.createElement("input");
+        age.className = "edit-age";
+        age.setAttribute("data-testid", "edit-age");
+        age.setAttribute("aria-label", "Age");
+        age.setAttribute("inputmode", "numeric");
+        age.placeholder = "Age";
+        age.value = r.age === "" || r.age == null ? "" : r.age;
+        age.addEventListener("input", function () {
+          const v = age.value.trim();
+          r.age = v === "" || isNaN(Number(v)) ? "" : Number(v);
+          save();
+          refreshRowMissing(el, r);
+          updateMissingBadge();
+        });
+        const toggles = makeGenderToggles(r.gender || "", function (g, wrap) {
+          r.gender = g;
+          setPressed(wrap, g);
+          save();
+          refreshRowMissing(el, r);
+          updateMissingBadge();
+        });
         const del = document.createElement("button");
         del.type = "button";
-        del.className = "danger";
+        del.className = "btn-del";
+        del.setAttribute("data-testid", "roster-delete");
         del.textContent = "Delete";
-        del.addEventListener("click", function () { deleteRoster(r.bib); });
-        actions.appendChild(ed);
-        actions.appendChild(del);
+        del.addEventListener("click", function () { deleteRoster(r.id); });
         el.appendChild(bib);
-        el.appendChild(info);
-        el.appendChild(actions);
+        el.appendChild(name);
+        el.appendChild(age);
+        el.appendChild(toggles);
+        el.appendChild(del);
         root.appendChild(el);
       });
     }
@@ -1229,10 +1508,30 @@
       return box;
     }
 
+    function updateResultsNote(all) {
+      const note = document.getElementById("results-note");
+      if (!note) return;
+      if (!all || !all.length) {
+        note.hidden = true;
+        note.textContent = "";
+        return;
+      }
+      const noGender = all.filter(function (r) { return !r.gender; }).length;
+      const noAge = all.filter(function (r) { return r.age === "" || r.age == null; }).length;
+      const parts = [all.length + " finisher" + (all.length === 1 ? "" : "s")];
+      if (noGender) parts.push(noGender + " missing gender (listed under Unspecified)");
+      else parts.push("0 missing gender");
+      if (noAge) parts.push(noAge + " missing age (not in age groups)");
+      else parts.push("0 missing age");
+      note.textContent = parts.join(" · ");
+      note.hidden = false;
+    }
+
     function renderResults() {
       const root = document.getElementById("results-root");
       root.innerHTML = "";
       const all = decorated();
+      updateResultsNote(all);
       if (!all.length) {
         root.innerHTML = '<div class="empty">No results yet. Start the race and log finishes from the Timing tab.</div>';
         return;
@@ -1242,10 +1541,10 @@
         return;
       }
       if (resultsView === "age") {
-        const genders = ["F", "M", "X"];
-        genders.forEach((g) => {
-          AGE_GROUPS.forEach((ag) => {
-            const rows = all.filter((r) => r.gender === g && r.ag && r.ag.id === ag.id);
+        const genders = ["F", "M", "X", ""];
+        genders.forEach(function (g) {
+          AGE_GROUPS.forEach(function (ag) {
+            const rows = all.filter(function (r) { return (r.gender || "") === g && r.ag && r.ag.id === ag.id; });
             if (!rows.length) return;
             const block = document.createElement("div");
             block.className = "group-block";
@@ -1256,22 +1555,25 @@
             root.appendChild(block);
           });
         });
-        const leftover = all.filter((r) => !r.gender || !r.ag);
-        if (leftover.length) {
-          const block = document.createElement("div");
-          block.className = "group-block";
-          const h = document.createElement("h3");
-          h.textContent = "No age group (missing age or gender)";
-          block.appendChild(h);
-          block.appendChild(tableFor(leftover, { renumber: true }));
-          root.appendChild(block);
-        }
         if (!root.childNodes.length) {
-          root.innerHTML = '<div class="empty">Add ages and genders on the roster to build age-group results.</div>';
+          root.innerHTML = '<div class="empty">No age-group results yet. Runners without an age are left out of this view, but they still appear in Overall.</div>';
         }
         return;
       }
-      const rows = all.filter((r) => r.gender === resultsView);
+      const rows = resultsView === "U"
+        ? all.filter(function (r) { return !r.gender; })
+        : all.filter(function (r) { return r.gender === resultsView; });
+      if (resultsView === "U") {
+        const block = document.createElement("div");
+        block.className = "group-block";
+        const h = document.createElement("h3");
+        h.textContent = "Unspecified";
+        h.setAttribute("data-testid", "unspecified-heading");
+        block.appendChild(h);
+        block.appendChild(tableFor(rows, { renumber: true, testId: "results-table" }));
+        root.appendChild(block);
+        return;
+      }
       root.appendChild(tableFor(rows, { renumber: true, testId: "results-table" }));
     }
 
@@ -1287,38 +1589,51 @@
     function addRosterEntry(bib, name, age, gender, opts) {
       opts = opts || {};
       const n = normBib(bib);
-      if (!n) return { ok: false, reason: "missing-bib" };
-      const existing = lookupRoster(n);
-      if (existing) {
-        if (opts.skipDup) return { ok: false, reason: "dup" };
-        existing.name = name == null ? existing.name : String(name).trim();
-        if (age !== undefined) existing.age = age === "" || age == null ? "" : Number(age);
-        if (gender !== undefined) existing.gender = gender || "";
-        return { ok: true, updated: true };
+      const nm = String(name || "").trim();
+      if (!n && !nm) return { ok: false, reason: "empty" };
+      if (n) {
+        const existing = lookupRoster(n);
+        if (existing) {
+          if (opts.skipDup) return { ok: false, reason: "dup" };
+          existing.name = name == null ? existing.name : nm;
+          if (age !== undefined) existing.age = age === "" || age == null || isNaN(Number(age)) ? "" : Number(age);
+          if (gender !== undefined) existing.gender = gender || "";
+          return { ok: true, updated: true };
+        }
       }
       state.roster.push({
+        id: newId(),
         bib: n,
-        name: String(name || "").trim(),
+        name: nm,
         age: age === "" || age == null || isNaN(Number(age)) ? "" : Number(age),
         gender: gender || ""
       });
       return { ok: true, updated: false };
     }
 
+    function isHeaderLine(parts, line) {
+      const headerWord = /^(bib|bibs|bib number|#|no\.?|number|name|names|runner|runners|athlete|participant|first|first name|last|last name|full name|age|gender|sex)$/i;
+      if (parts.length === 1 && headerWord.test(parts[0])) return true;
+      if (parts.every(function (p) { return headerWord.test(p); })) return true;
+      if (/bib/i.test(parts[0]) && /name/i.test(parts.join(" "))) return true;
+      if (/^name$/i.test(parts[0]) && parts.length <= 5) return true;
+      return false;
+    }
+
     function parseRosterLines(text) {
-      const lines = String(text || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const lines = String(text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
       const rows = [];
-      lines.forEach((line, idx) => {
+      lines.forEach(function (line, idx) {
         let parts;
-        if (line.indexOf(",") !== -1) parts = line.split(",").map((p) => p.trim());
-        else if (line.indexOf("\t") !== -1) parts = line.split("\t").map((p) => p.trim());
-        else parts = line.split(/\s+/);
+        const hadComma = line.indexOf(",") !== -1;
+        if (hadComma) parts = line.split(",").map(function (p) { return p.trim(); }).filter(Boolean);
+        else if (line.indexOf("\t") !== -1) parts = line.split("\t").map(function (p) { return p.trim(); }).filter(Boolean);
+        else parts = line.split(/\s+/).filter(Boolean);
         if (!parts.length) return;
-        if (idx === 0 && /bib/i.test(parts[0]) && /name/i.test(parts.join(" "))) return;
-        const bib = parts[0];
+        if (idx === 0 && isHeaderLine(parts, line)) return;
         let gender = "";
         let age = "";
-        let nameParts = parts.slice(1);
+        let nameParts = parts.slice();
         if (nameParts.length) {
           const last = nameParts[nameParts.length - 1];
           if (/^(F|M|X|Female|Male|Other|Nonbinary)$/i.test(last)) {
@@ -1327,11 +1642,17 @@
             nameParts = nameParts.slice(0, -1);
           }
         }
-        if (nameParts.length && /^\d{1,3}$/.test(nameParts[nameParts.length - 1])) {
+        if (nameParts.length > 1 && /^\d{1,3}$/.test(nameParts[nameParts.length - 1])) {
           age = nameParts[nameParts.length - 1];
           nameParts = nameParts.slice(0, -1);
         }
-        rows.push({ bib, name: nameParts.join(" "), age, gender });
+        let bib = "";
+        if (nameParts.length && /^\d+$/.test(nameParts[0])) {
+          bib = nameParts[0];
+          nameParts = nameParts.slice(1);
+        }
+        const name = (hadComma && !bib) ? nameParts.join(", ") : nameParts.join(" ");
+        rows.push({ bib: bib, name: name, age: age, gender: gender });
       });
       return rows;
     }
@@ -1370,16 +1691,17 @@
       });
     }
 
-    function deleteRoster(bib) {
-      const r = lookupRoster(bib);
+    function deleteRoster(id) {
+      const r = state.roster.find(function (x) { return x.id === id; });
       if (!r) return;
+      const label = (r.bib ? "bib " + esc(r.bib) : "this runner") + (r.name ? " (" + esc(r.name) + ")" : "");
       openModal({
         title: "Delete runner?",
-        body: "<p>Remove bib " + esc(r.bib) + (r.name ? " (" + esc(r.name) + ")" : "") + " from the roster? Finish times are kept.</p>",
+        body: "<p>Remove " + label + " from the roster? Finish times are kept.</p>",
         okText: "Delete",
         danger: true,
         onOK: function () {
-          state.roster = state.roster.filter((x) => !bibsEqual(x.bib, bib));
+          state.roster = state.roster.filter(function (x) { return x.id !== id; });
           save();
           render();
         }
@@ -1523,14 +1845,26 @@
         updateBibDisplay();
         setStatus("Assignment cancelled. Enter a bib, then ENTER to log a time.", "");
       });
+      document.getElementById("quick-gender").addEventListener("click", function (e) {
+        const btn = e.target.closest("button[data-gender]");
+        if (!btn) return;
+        e.preventDefault();
+        quickGender = btn.getAttribute("data-gender");
+        document.getElementById("r-gender").value = quickGender;
+        setPressed(document.getElementById("quick-gender"), quickGender);
+      });
       document.getElementById("roster-form").addEventListener("submit", function (e) {
         e.preventDefault();
-        const bib = document.getElementById("r-bib").value;
+        let bib = document.getElementById("r-bib").value;
         const name = document.getElementById("r-name").value;
         const age = document.getElementById("r-age").value;
         const gender = document.getElementById("r-gender").value;
+        if (!String(name || "").trim() && !normBib(bib)) return;
+        if (!normBib(bib) && document.getElementById("auto-bibs").checked) {
+          bib = String(nextAvailableBib(document.getElementById("auto-bib-start").value));
+        }
         const res = addRosterEntry(bib, name, age, gender);
-        if (!res.ok && res.reason === "missing-bib") return;
+        if (!res.ok && res.reason === "empty") return;
         if (!res.ok && res.reason === "dup") {
           openModal({
             title: "Bib already on the roster",
@@ -1540,27 +1874,39 @@
               addRosterEntry(bib, name, age, gender);
               save();
               render();
-              document.getElementById("roster-form").reset();
+              resetQuickAdd();
             }
           });
           return;
         }
         save();
         render();
-        document.getElementById("roster-form").reset();
-        document.getElementById("r-bib").focus();
+        resetQuickAdd();
       });
       document.getElementById("btn-paste").addEventListener("click", function () {
         const rows = parseRosterLines(document.getElementById("roster-paste").value);
+        if (document.getElementById("auto-bibs").checked) {
+          assignMissingBibs(rows, document.getElementById("auto-bib-start").value);
+        }
         let added = 0, updated = 0, skipped = 0;
-        rows.forEach((r) => {
+        rows.forEach(function (r) {
           const res = addRosterEntry(r.bib, r.name, r.age, r.gender);
           if (!res.ok) { skipped += 1; return; }
           if (res.updated) updated += 1; else added += 1;
         });
         save();
         render();
-        document.getElementById("paste-status").textContent = "Added " + added + (updated ? ", updated " + updated : "") + (skipped ? ", skipped " + skipped : "") + ".";
+        const need = state.roster.filter(isMissingAG).length;
+        document.getElementById("paste-status").textContent = "Added " + added + (updated ? ", updated " + updated : "") + (skipped ? ", skipped " + skipped : "") + ". " + need + " still missing age or gender.";
+      });
+      document.getElementById("roster-search").addEventListener("input", function () {
+        rosterQuery = document.getElementById("roster-search").value;
+        renderRoster();
+      });
+      document.getElementById("filter-missing").addEventListener("click", function () {
+        rosterFilter = rosterFilter === "missing" ? "all" : "missing";
+        document.getElementById("filter-missing").setAttribute("aria-pressed", rosterFilter === "missing" ? "true" : "false");
+        renderRoster();
       });
       document.querySelectorAll(".view-chips button").forEach((b) => {
         b.addEventListener("click", function () {
@@ -1639,8 +1985,17 @@
       });
     }
 
+    function resetQuickAdd() {
+      document.getElementById("roster-form").reset();
+      quickGender = "";
+      document.getElementById("r-gender").value = "";
+      setPressed(document.getElementById("quick-gender"), "");
+      document.getElementById("r-name").focus();
+    }
+
     function init() {
       state = load();
+      save();
       bindEvents();
       render();
       if (state.startTs) requestWakeLock();
