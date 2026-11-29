@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="roster-sync-open-20261127">
+<html lang="en" data-build="races-stop-20261128">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -76,14 +76,13 @@
       color: var(--gold);
       font-size: 0.78rem;
       font-weight: 650;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: 0.04em;
       margin-top: 3px;
     }
 
     nav.tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       margin-top: 10px;
       background: rgba(255, 248, 238, 0.7);
@@ -166,19 +165,34 @@
       70% { box-shadow: 0 0 0 8px rgba(226, 74, 43, 0); }
       100% { box-shadow: 0 0 0 0 rgba(226, 74, 43, 0); }
     }
-    .btn-start, .btn-reset {
+    .clock-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .btn-start, .btn-stop, .btn-resume, .btn-reset {
       width: 100%;
-      margin-top: 10px;
       border-radius: 14px;
       padding: 16px 12px;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 800;
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
     .btn-start { background: var(--pumpkin); color: #fff; }
     .btn-start:active { background: var(--pumpkin-dark); }
-    .btn-reset { background: #f4e4d2; color: var(--cranberry); border: 2px solid #e0c3a4; }
+    .btn-stop { background: #c4923a; color: #1a120c; }
+    .btn-stop:active { background: #a67828; }
+    .btn-resume { background: var(--ok); color: #fff; }
+    .btn-resume:active { filter: brightness(0.92); }
+    .btn-resume-stopped {
+      width: 100%;
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-weight: 750;
+      background: #f4e4d2;
+      color: var(--ink);
+      border: 2px solid #e0c3a4;
+    }
+    .btn-reset { background: #f4e4d2; color: var(--cranberry); border: 2px solid #e0c3a4; font-size: 1rem; padding: 12px; letter-spacing: 0.02em; text-transform: none; }
+    .clock-hint { margin: 4px 2px 0; font-size: 0.86rem; color: var(--muted); min-height: 0; }
+    .live-dot.stopped i { background: #c4923a; box-shadow: none; animation: none; }
 
     .recent h2 {
       font-size: 0.78rem;
@@ -595,7 +609,7 @@
     }
     @media (max-width: 859px) {
       .clock { font-size: clamp(2.1rem, 10vw, 2.8rem); padding: 12px 8px 8px; }
-      .btn-start, .btn-reset { padding: 12px; margin-top: 8px; font-size: 1.1rem; }
+      .btn-start, .btn-stop, .btn-resume, .btn-reset { padding: 12px; font-size: 1.05rem; }
       .bib-display { min-height: 76px; padding: 8px 12px; }
       .bib-display .value { font-size: clamp(2.2rem, 10vw, 3rem); }
       .key { min-height: 62px; }
@@ -612,8 +626,8 @@
 
     @media print {
       body { background: #fff; padding: 0; color: #000; }
-      header.app-header nav, .sync-bar, .btn-start, .btn-reset, .pad-card, .timing-extra,
-      .results-actions, .view-chips, .tiny-actions, #tab-timing, #tab-roster,
+      header.app-header nav, .sync-bar, .clock-actions, .pad-card, .timing-extra,
+      .results-actions, .view-chips, .tiny-actions, #tab-timing, #tab-roster, #tab-races,
       .row-actions, textarea, .form-grid, .modal-backdrop { display: none !important; }
       #tab-results.panel { display: block !important; }
       .card { box-shadow: none; border: 0; padding: 0; }
@@ -648,6 +662,40 @@
     .sync-bar.offline .sync-dot { background: #7a6a58; }
     .sync-bar.error .sync-dot { background: var(--danger); }
     #sync-label { flex: 1 1 180px; color: var(--ink); }
+
+    .race-settings label, .race-new label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 0.88rem; }
+    .race-settings label[hidden], .race-new label[hidden], #custom-miles-wrap[hidden] { display: none !important; }
+    .race-settings input[type="text"], .race-settings input[type="date"], .race-settings input[type="number"],
+    .race-new input[type="text"], .race-new input[type="date"], .race-new input[type="number"],
+    #race-share-url, #clear-confirm, #delete-confirm, #new-race-name {
+      min-height: 48px; font-size: 1.05rem; font-weight: 650;
+    }
+    .distance-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+    .distance-chips button {
+      min-height: 44px; padding: 8px 14px; border-radius: 999px;
+      border: 2px solid var(--line); background: #fff; font-weight: 750;
+    }
+    .distance-chips button[aria-pressed="true"] {
+      background: var(--pumpkin); color: #fff; border-color: var(--pumpkin-dark);
+    }
+    .share-row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; margin-top: 6px; }
+    #race-share-url { flex: 1 1 200px; font-size: 0.85rem; font-weight: 600; }
+    .race-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .race-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .race-card {
+      background: #fff; border: 2px solid var(--line); border-radius: 14px;
+      padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .race-card.current { border-color: var(--pumpkin); box-shadow: 0 0 0 3px rgba(196,75,14,0.12); }
+    .race-card .meta { flex: 1 1 160px; }
+    .race-card h3 { font-size: 1.05rem; }
+    .race-card .meta p { margin: 2px 0 0; color: var(--muted); font-size: 0.86rem; font-weight: 650; }
+    .race-card .badge {
+      background: var(--pumpkin); color: #fff; font-size: 0.72rem; font-weight: 800;
+      letter-spacing: 0.06em; text-transform: uppercase; border-radius: 999px; padding: 3px 8px;
+    }
+    .race-card .row-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .modal input[data-confirm] { width: 100%; margin-top: 8px; min-height: 48px; font-size: 1.1rem; font-weight: 700; text-transform: uppercase; }
   </style>
 </head>
 <body>
@@ -666,13 +714,14 @@
       </svg>
       <div>
         <h1>Marlbank Farms Turkey Trot 5K</h1>
-        <div class="sub">Finish line timer</div>
+        <div class="sub" id="race-sub" data-testid="race-sub">Turkey Trot 2026</div>
       </div>
     </div>
     <nav class="tabs" role="tablist">
       <button type="button" role="tab" id="tabbtn-timing" data-tab="timing" aria-selected="true" data-testid="tab-timing">Timing</button>
       <button type="button" role="tab" id="tabbtn-roster" data-tab="roster" aria-selected="false" data-testid="tab-roster">Roster</button>
       <button type="button" role="tab" id="tabbtn-results" data-tab="results" aria-selected="false" data-testid="tab-results">Results</button>
+      <button type="button" role="tab" id="tabbtn-races" data-tab="races" aria-selected="false" data-testid="tab-races">Races</button>
     </nav>
     <div class="sync-bar" id="sync-bar" data-testid="sync-bar">
       <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
@@ -689,8 +738,14 @@
               <span class="live-dot idle" id="live-dot"><i></i> <span id="live-label">Ready</span></span>
               <span id="counts-label">0 finished</span>
             </div>
-            <button type="button" class="btn-start" id="btn-start" data-testid="btn-start">Start</button>
-            <button type="button" class="btn-reset" id="btn-reset" data-testid="btn-reset" hidden>Reset</button>
+            <div class="clock-actions">
+              <button type="button" class="btn-start" id="btn-start" data-testid="btn-start">Start</button>
+              <button type="button" class="btn-stop" id="btn-stop" data-testid="btn-stop" hidden>Stop</button>
+              <button type="button" class="btn-resume" id="btn-resume" data-testid="btn-resume" hidden>Resume</button>
+              <button type="button" class="btn-resume-stopped" id="btn-resume-stopped" data-testid="btn-resume-stopped" hidden>Resume from stopped time</button>
+              <button type="button" class="btn-reset" id="btn-clear" data-testid="btn-clear" hidden>Clear all finish times</button>
+            </div>
+            <p class="clock-hint" id="clock-hint" data-testid="clock-hint" hidden></p>
           </div>
         <div class="pad-card">
           <div class="bib-display" id="bib-display" aria-live="polite">
@@ -769,7 +824,7 @@
     <section id="tab-results" class="panel" role="tabpanel" hidden>
       <div class="card">
         <h2>Results</h2>
-        <p class="help">5 kilometers (3.10686 miles). Places are by finish time. Open a row to fix a bib or time. Runners without a gender stay in Overall and under Unspecified. Runners without an age are left out of age groups only.</p>
+        <p class="help" id="results-help" data-testid="results-help">5 kilometers (3.10686 miles). Places are by finish time. Open a row to fix a bib or time. Runners without a gender stay in Overall and under Unspecified. Runners without an age are left out of age groups only.</p>
         <div class="view-chips" role="tablist" aria-label="Result views">
           <button type="button" data-view="overall" aria-selected="true" data-testid="view-overall">Overall</button>
           <button type="button" data-view="F" aria-selected="false" data-testid="view-women">Women</button>
@@ -784,6 +839,50 @@
           <button type="button" class="btn-secondary" id="btn-print" data-testid="btn-print">Print results</button>
         </div>
         <div id="results-root" data-testid="results-root"></div>
+      </div>
+    </section>
+
+    <section id="tab-races" class="panel" role="tabpanel" hidden>
+      <div class="card race-settings">
+        <h2>This race</h2>
+        <p class="help">Each race keeps its own settings, roster, and finish times. Shared roster sync is per race. Finish times stay on this device.</p>
+        <div class="form-grid four" style="margin-top:10px">
+          <label class="span2">Race name
+            <input type="text" id="race-name-input" data-testid="race-name-input" maxlength="80" autocomplete="off">
+          </label>
+          <label>Date
+            <input type="date" id="race-date-input" data-testid="race-date-input">
+          </label>
+          <label>Bib start
+            <input type="number" id="race-bib-start" data-testid="race-bib-start" min="1" inputmode="numeric">
+          </label>
+        </div>
+        <div style="margin-top:10px;font-weight:700;font-size:0.88rem">Distance</div>
+        <div class="distance-chips" id="distance-chips" data-testid="distance-chips">
+          <button type="button" data-distance="1mi" data-testid="dist-1mi">1 mile</button>
+          <button type="button" data-distance="5k" data-testid="dist-5k">5K</button>
+          <button type="button" data-distance="10k" data-testid="dist-10k">10K</button>
+          <button type="button" data-distance="custom" data-testid="dist-custom">Custom</button>
+        </div>
+        <label id="custom-miles-wrap" hidden>Distance in miles
+          <input type="number" id="race-miles-input" data-testid="race-miles-input" min="0.01" step="0.001" inputmode="decimal">
+        </label>
+        <p class="help" style="margin-top:12px">Coordinator link for this race</p>
+        <div class="share-row">
+          <input type="text" id="race-share-url" data-testid="race-share-url" readonly>
+          <button type="button" class="btn-secondary" id="btn-copy-link" data-testid="btn-copy-link">Copy link</button>
+        </div>
+        <div class="race-actions">
+          <button type="button" class="btn-secondary" id="btn-export-race" data-testid="btn-export-race">Export this race</button>
+          <button type="button" class="btn-secondary" id="btn-import-race" data-testid="btn-import-race">Import race…</button>
+          <input type="file" id="race-import-file" data-testid="race-import-file" accept="application/json,.json" hidden>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h2>Saved races</h2>
+        <p class="help">Switch races without rebuilding the app. Create a new one for next year or a different distance.</p>
+        <button type="button" class="btn-primary" id="btn-new-race" data-testid="btn-new-race" style="margin-top:8px">New race</button>
+        <div class="race-list" id="race-list" data-testid="race-list"></div>
       </div>
     </section>
   </main>
@@ -802,8 +901,17 @@
 
   <script>
   (function () {
-    const KEY = "marlbank-turkey-trot-v1";
-    const DISTANCE_MI = 3.10686;
+    const KEY_V1 = "marlbank-turkey-trot-v1";
+    const KEY_V2 = "marlbank-turkey-trot-v2";
+    const LEGACY_RACE_ID = "turkey-trot-2026";
+    const RACE_ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/;
+    const EXPORT_TYPE = "marlbank-turkey-trot-race";
+    const DISTANCE_PRESETS = {
+      "1mi": { id: "1mi", label: "1 mile", miles: 1 },
+      "5k": { id: "5k", label: "5K", miles: 3.10686 },
+      "10k": { id: "10k", label: "10K", miles: 6.21372 }
+    };
+    const DEFAULT_MILES = 3.10686;
     const AGE_GROUPS = [
       { id: "u14", label: "14 & under", min: 0, max: 14 },
       { id: "15-19", label: "15–19", min: 15, max: 19 },
@@ -816,7 +924,8 @@
     ];
     const GENDER_LABEL = { F: "Women", M: "Men", X: "Other", "": "Unspecified" };
 
-    let state = defaultState();
+    let store = defaultStore();
+    let state = null;
     let bibBuffer = "";
     let assigningId = null;
     let currentTab = "timing";
@@ -830,8 +939,135 @@
     let modalCallback = null;
     let backspaceHold = null;
 
-    function defaultState() {
-      return { startTs: null, finishes: [], roster: [] };
+    function defaultConfig(overrides) {
+      const c = Object.assign({
+        name: "Turkey Trot 2026",
+        date: "",
+        distance: "5k",
+        miles: DEFAULT_MILES,
+        bibStart: 1
+      }, overrides || {});
+      return normalizeConfig(c);
+    }
+
+    function normalizeConfig(c) {
+      c = c || {};
+      let distance = String(c.distance || "5k");
+      if (distance !== "1mi" && distance !== "5k" && distance !== "10k" && distance !== "custom") distance = "5k";
+      let miles = Number(c.miles);
+      if (distance !== "custom") {
+        miles = DISTANCE_PRESETS[distance].miles;
+      } else if (!isFinite(miles) || miles <= 0) {
+        miles = DEFAULT_MILES;
+      }
+      let bibStart = parseInt(c.bibStart, 10);
+      if (!isFinite(bibStart) || bibStart < 1) bibStart = 1;
+      return {
+        name: String(c.name || "Untitled race").trim().slice(0, 80) || "Untitled race",
+        date: String(c.date || "").slice(0, 10),
+        distance: distance,
+        miles: miles,
+        bibStart: bibStart
+      };
+    }
+
+    function emptyRace(id, config) {
+      return {
+        id: id,
+        config: normalizeConfig(config || defaultConfig()),
+        startTs: null,
+        stoppedAt: null,
+        pauseTotalMs: 0,
+        finishes: [],
+        roster: [],
+        needsPush: false,
+        lastSyncedAt: null
+      };
+    }
+
+    function defaultStore() {
+      const race = emptyRace(LEGACY_RACE_ID, defaultConfig({ name: "Turkey Trot 2026" }));
+      return { version: 2, currentRaceId: LEGACY_RACE_ID, races: { [LEGACY_RACE_ID]: race } };
+    }
+
+    function normalizeRace(id, raw) {
+      raw = raw || {};
+      const race = emptyRace(id, raw.config);
+      race.startTs = typeof raw.startTs === "number" ? raw.startTs : null;
+      race.stoppedAt = typeof raw.stoppedAt === "number" ? raw.stoppedAt : null;
+      race.pauseTotalMs = Number(raw.pauseTotalMs) > 0 ? Number(raw.pauseTotalMs) : 0;
+      if (race.stoppedAt && !race.startTs) race.stoppedAt = null;
+      race.finishes = Array.isArray(raw.finishes) ? raw.finishes : [];
+      race.roster = Array.isArray(raw.roster) ? raw.roster.map(migrateRunner) : [];
+      race.needsPush = !!raw.needsPush;
+      race.lastSyncedAt = typeof raw.lastSyncedAt === "number" ? raw.lastSyncedAt : null;
+      return race;
+    }
+
+    function attachState() {
+      if (!store.races[store.currentRaceId]) {
+        if (!store.races[LEGACY_RACE_ID]) {
+          store.races[LEGACY_RACE_ID] = emptyRace(LEGACY_RACE_ID, defaultConfig());
+        }
+        store.currentRaceId = Object.keys(store.races)[0] || LEGACY_RACE_ID;
+      }
+      state = store.races[store.currentRaceId];
+      if (state) {
+        needsPush = !!state.needsPush;
+        lastSyncedAt = state.lastSyncedAt || null;
+      }
+    }
+
+    function raceIdFromName(name) {
+      const s = String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+      return s || "race";
+    }
+
+    function newRaceId(name) {
+      let base = raceIdFromName(name);
+      if (!RACE_ID_RE.test(base) || store.races[base] || base === LEGACY_RACE_ID) {
+        let id = "", i = 0;
+        do {
+          id = (base + "-" + Date.now().toString(36) + (i ? i.toString(36) : "")).slice(0, 80);
+          i += 1;
+        } while (!RACE_ID_RE.test(id) || store.races[id]);
+        return id;
+      }
+      return base;
+    }
+
+    function distanceMiles() {
+      const c = state && state.config ? state.config : defaultConfig();
+      const n = Number(c.miles);
+      return isFinite(n) && n > 0 ? n : DEFAULT_MILES;
+    }
+
+    function distanceLabel() {
+      const c = state && state.config ? state.config : defaultConfig();
+      if (c.distance !== "custom" && DISTANCE_PRESETS[c.distance]) return DISTANCE_PRESETS[c.distance].label;
+      const m = distanceMiles();
+      const rounded = Math.round(m * 1000) / 1000;
+      return rounded + " mile" + (rounded === 1 ? "" : "s");
+    }
+
+    function isRunning() { return !!(state && state.startTs && !state.stoppedAt); }
+    function isStopped() { return !!(state && state.startTs && state.stoppedAt); }
+
+    function formatDateLabel(iso) {
+      if (!iso) return "";
+      const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return iso;
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      return months[Number(m[2]) - 1] + " " + Number(m[3]) + ", " + m[1];
+    }
+
+    function raceSubtitle() {
+      const c = state.config || defaultConfig();
+      const bits = [c.name || "Untitled race"];
+      const d = formatDateLabel(c.date);
+      if (d) bits.push(d);
+      bits.push(distanceLabel());
+      return bits.join(" · ");
     }
 
     function migrateRunner(r) {
@@ -883,25 +1119,100 @@
       });
     }
 
-    function load() {
+    function migrateV1(parsed) {
+      const race = normalizeRace(LEGACY_RACE_ID, {
+        config: defaultConfig({ name: "Turkey Trot 2026" }),
+        startTs: parsed.startTs,
+        finishes: parsed.finishes,
+        roster: parsed.roster
+      });
+      return { version: 2, currentRaceId: LEGACY_RACE_ID, races: { [LEGACY_RACE_ID]: race } };
+    }
+
+    function loadStore() {
       try {
-        const raw = localStorage.getItem(KEY);
-        if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
-        const roster = Array.isArray(parsed.roster) ? parsed.roster.map(migrateRunner) : [];
-        return {
-          startTs: typeof parsed.startTs === "number" ? parsed.startTs : null,
-          finishes: Array.isArray(parsed.finishes) ? parsed.finishes : [],
-          roster: roster
-        };
+        const raw2 = localStorage.getItem(KEY_V2);
+        if (raw2) {
+          const parsed = JSON.parse(raw2);
+          if (parsed && parsed.version === 2 && parsed.races && typeof parsed.races === "object") {
+            const races = {};
+            Object.keys(parsed.races).forEach(function (id) {
+              if (!RACE_ID_RE.test(id)) return;
+              races[id] = normalizeRace(id, parsed.races[id]);
+            });
+            if (!Object.keys(races).length) return defaultStore();
+            const current = RACE_ID_RE.test(parsed.currentRaceId) && races[parsed.currentRaceId]
+              ? parsed.currentRaceId
+              : (races[LEGACY_RACE_ID] ? LEGACY_RACE_ID : Object.keys(races)[0]);
+            return { version: 2, currentRaceId: current, races: races };
+          }
+        }
+        const raw1 = localStorage.getItem(KEY_V1);
+        if (raw1) {
+          const parsed = JSON.parse(raw1);
+          if (parsed && (parsed.roster || parsed.finishes || parsed.startTs)) return migrateV1(parsed);
+        }
+        return defaultStore();
       } catch (e) {
-        return defaultState();
+        return defaultStore();
       }
     }
 
+    function applyRaceParam() {
+      let param = "";
+      try { param = (new URL(location.href).searchParams.get("race") || "").trim(); }
+      catch (e) { param = ""; }
+      if (!param || !RACE_ID_RE.test(param)) return;
+      if (store.races[param]) {
+        store.currentRaceId = param;
+        return;
+      }
+      const name = param.replace(/[-_]+/g, " ").replace(/\b\w/g, function (ch) { return ch.toUpperCase(); });
+      store.races[param] = emptyRace(param, defaultConfig({ name: name || param }));
+      store.currentRaceId = param;
+    }
+
+    function updateAddressBar() {
+      try {
+        const url = new URL(location.href);
+        url.searchParams.set("race", store.currentRaceId);
+        const next = url.pathname + url.search + url.hash;
+        if ((location.pathname + location.search + location.hash) !== next) {
+          history.replaceState(null, "", next);
+        }
+      } catch (e) {}
+    }
+
+    function shareUrlFor(id) {
+      try {
+        const url = new URL(location.href);
+        url.search = "";
+        url.hash = "";
+        url.searchParams.set("race", id || store.currentRaceId);
+        return url.toString();
+      } catch (e) {
+        return "?race=" + encodeURIComponent(id || store.currentRaceId);
+      }
+    }
+
+    function load() {
+      store = loadStore();
+      applyRaceParam();
+      attachState();
+      updateAddressBar();
+      return state;
+    }
+
     function save() {
-      try { localStorage.setItem(KEY, JSON.stringify(state)); }
-      catch (e) { setStatus("Could not save to this device.", "err"); }
+      try {
+        if (state) {
+          state.needsPush = !!needsPush;
+          state.lastSyncedAt = lastSyncedAt;
+          store.races[state.id] = state;
+        }
+        store.currentRaceId = state ? state.id : store.currentRaceId;
+        localStorage.setItem(KEY_V2, JSON.stringify(store));
+      } catch (e) { setStatus("Could not save to this device.", "err"); }
     }
 
     function pad(n, w) { return String(n).padStart(w || 2, "0"); }
@@ -919,7 +1230,7 @@
 
     function formatPace(ms) {
       if (ms <= 0) return "—";
-      const paceMs = ms / DISTANCE_MI;
+      const paceMs = ms / distanceMiles();
       const totalSec = paceMs / 1000;
       const m = Math.floor(totalSec / 60);
       const s = Math.floor(totalSec % 60);
@@ -942,8 +1253,10 @@
     }
 
     function elapsedNow() {
-      if (!state.startTs) return 0;
-      return Date.now() - state.startTs;
+      if (!state || !state.startTs) return 0;
+      const pause = Number(state.pauseTotalMs) || 0;
+      const end = state.stoppedAt || Date.now();
+      return Math.max(0, end - state.startTs - pause);
     }
 
     function normBib(b) {
@@ -1046,6 +1359,11 @@
     }
 
     function recordFinish(bib) {
+      if (isStopped()) {
+        setStatus("The clock is stopped. Resume to log finishes.", "err");
+        beep(false);
+        return false;
+      }
       if (!state.startTs) {
         setStatus("Start the race first.", "err");
         beep(false);
@@ -1119,6 +1437,11 @@
     }
 
     function submitEnter() {
+      if (isStopped()) {
+        setStatus("The clock is stopped. Resume to log finishes.", "err");
+        beep(false);
+        return;
+      }
       if (!state.startTs) {
         setStatus("Start the race first.", "err");
         beep(false);
@@ -1173,6 +1496,8 @@
     function startRace() {
       if (state.startTs) return;
       state.startTs = Date.now();
+      state.stoppedAt = null;
+      state.pauseTotalMs = 0;
       save();
       requestWakeLock();
       render();
@@ -1181,21 +1506,59 @@
       beep(true);
     }
 
-    function resetRace() {
+    function stopRace() {
+      if (!isRunning()) return;
+      state.stoppedAt = Date.now();
+      save();
+      releaseWakeLock();
+      render();
+      setStatus("Clock stopped at " + formatTime(elapsedNow()) + ". Resume catches up to real elapsed time from the original start. Resume from stopped time continues from this frozen time.", "ok");
+    }
+
+    function resumeRace() {
+      if (!isStopped()) return;
+      state.stoppedAt = null;
+      save();
+      requestWakeLock();
+      render();
+      setStatus("Resumed. The clock shows time since the original start.", "ok");
+    }
+
+    function resumeFromStopped() {
+      if (!isStopped()) return;
+      const now = Date.now();
+      state.pauseTotalMs = (Number(state.pauseTotalMs) || 0) + (now - state.stoppedAt);
+      state.stoppedAt = null;
+      save();
+      requestWakeLock();
+      render();
+      setStatus("Resumed from the stopped time. The pause does not count toward elapsed time.", "ok");
+    }
+
+    function clearFinishTimes() {
       openModal({
-        title: "Reset the race?",
-        body: "<p>This stops the clock and clears all finish times. The roster is kept.</p>",
-        okText: "Reset race",
+        title: "Clear all finish times?",
+        body: "<p>This clears every finish time and resets the clock. The roster and race settings are kept.</p><p>Type <strong>CLEAR</strong> to confirm.</p><input type=\"text\" id=\"clear-confirm\" data-testid=\"clear-confirm\" data-confirm=\"1\" maxlength=\"10\" autocomplete=\"off\" autocapitalize=\"characters\" aria-label=\"Type CLEAR to confirm\">",
+        okText: "Clear all finish times",
         danger: true,
         onOK: function () {
+          const input = document.getElementById("clear-confirm");
+          const v = input ? String(input.value || "").trim().toUpperCase() : "";
+          if (v !== "CLEAR") {
+            setStatus("Type CLEAR to confirm.", "err");
+            if (input) input.focus();
+            return false;
+          }
           state.startTs = null;
+          state.stoppedAt = null;
+          state.pauseTotalMs = 0;
           state.finishes = [];
           assigningId = null;
           bibBuffer = "";
           save();
           releaseWakeLock();
           render();
-          setStatus("Race reset. Roster kept. Hit Start when you are ready.", "");
+          setStatus("Finish times cleared. Roster kept. Hit Start when you are ready.", "");
         }
       });
     }
@@ -1212,6 +1575,7 @@
       });
       if (tab === "results") renderResults();
       if (tab === "roster") renderRoster();
+      if (tab === "races") renderRaces();
     }
 
     function renderClock() {
@@ -1222,22 +1586,47 @@
       if (clockTimer) cancelAnimationFrame(clockTimer);
       const tick = function () {
         renderClock();
-        if (state.startTs) clockTimer = requestAnimationFrame(tick);
+        if (isRunning()) clockTimer = requestAnimationFrame(tick);
         else clockTimer = null;
       };
       tick();
     }
 
     function renderTimingChrome() {
-      const running = !!state.startTs;
-      document.getElementById("btn-start").hidden = running;
-      document.getElementById("btn-reset").hidden = !running;
+      const running = isRunning();
+      const stopped = isStopped();
+      document.getElementById("btn-start").hidden = running || stopped;
+      document.getElementById("btn-stop").hidden = !running;
+      document.getElementById("btn-resume").hidden = !stopped;
+      document.getElementById("btn-resume-stopped").hidden = !stopped;
+      const canClear = !!(state.startTs || (state.finishes && state.finishes.length));
+      document.getElementById("btn-clear").hidden = !canClear;
       const dot = document.getElementById("live-dot");
-      dot.classList.toggle("idle", !running);
-      document.getElementById("live-label").textContent = running ? "Live" : "Ready";
+      dot.classList.toggle("idle", !running && !stopped);
+      dot.classList.toggle("stopped", stopped);
+      document.getElementById("live-label").textContent = running ? "Live" : (stopped ? "Stopped" : "Ready");
       const n = state.finishes.length;
-      document.getElementById("counts-label").textContent = n + " finished · " + state.roster.length + " on roster";
+      document.getElementById("counts-label").textContent = n + " finished · " + liveRoster().length + " on roster";
+      const hint = document.getElementById("clock-hint");
+      if (stopped) {
+        hint.hidden = false;
+        hint.textContent = "Clock is frozen at " + formatTime(elapsedNow()) + ". Resume catches up to real elapsed time. Resume from stopped time continues from this frozen time and does not count the pause.";
+      } else {
+        hint.hidden = true;
+        hint.textContent = "";
+      }
       updateBibDisplay();
+    }
+
+    function renderRaceChrome() {
+      const sub = document.getElementById("race-sub");
+      if (sub) sub.textContent = raceSubtitle();
+      const help = document.getElementById("results-help");
+      if (help) {
+        help.textContent = distanceLabel() + " (" + (Math.round(distanceMiles() * 100000) / 100000) + " miles). Places are by finish time. Open a row to fix a bib or time. Runners without a gender stay in Overall and under Unspecified. Runners without an age are left out of age groups only.";
+      }
+      const auto = document.getElementById("auto-bib-start");
+      if (auto && document.activeElement !== auto) auto.value = String(state.config.bibStart || 1);
     }
 
     function renderRecent() {
@@ -1620,10 +2009,13 @@
     function render() {
       renderClock();
       renderTimingChrome();
+      renderRaceChrome();
       renderRecent();
       if (currentTab === "roster") renderRoster();
       if (currentTab === "results") renderResults();
-      if (state.startTs) startClockTick();
+      if (currentTab === "races") renderRaces();
+      if (isRunning()) startClockTick();
+      else if (clockTimer) { cancelAnimationFrame(clockTimer); clockTimer = null; }
     }
 
     function addRosterEntry(bib, name, age, gender, opts) {
@@ -1835,7 +2227,7 @@
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "marlbank-turkey-trot-results.csv";
+      a.download = raceIdFromName(state.config.name || "race") + "-results.csv";
       document.body.appendChild(a);
       a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -1865,12 +2257,343 @@
       modalCallback = null;
     }
 
+    function renderRaces() {
+      const nameEl = document.getElementById("race-name-input");
+      const dateEl = document.getElementById("race-date-input");
+      const bibEl = document.getElementById("race-bib-start");
+      const milesEl = document.getElementById("race-miles-input");
+      const c = state.config;
+      if (document.activeElement !== nameEl) nameEl.value = c.name || "";
+      if (document.activeElement !== dateEl) dateEl.value = c.date || "";
+      if (document.activeElement !== bibEl) bibEl.value = String(c.bibStart || 1);
+      document.querySelectorAll("#distance-chips button").forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-distance") === c.distance ? "true" : "false");
+      });
+      const wrap = document.getElementById("custom-miles-wrap");
+      wrap.hidden = c.distance !== "custom";
+      if (document.activeElement !== milesEl) milesEl.value = String(c.miles || DEFAULT_MILES);
+      document.getElementById("race-share-url").value = shareUrlFor(state.id);
+      const list = document.getElementById("race-list");
+      list.innerHTML = "";
+      const races = Object.keys(store.races).map(function (id) { return store.races[id]; });
+      races.sort(function (a, b) {
+        const da = a.config.date || "";
+        const db = b.config.date || "";
+        if (da !== db) return db.localeCompare(da);
+        return String(a.config.name || "").localeCompare(String(b.config.name || ""));
+      });
+      races.forEach(function (race) {
+        const card = document.createElement("div");
+        card.className = "race-card" + (race.id === state.id ? " current" : "");
+        card.setAttribute("data-testid", "race-card");
+        card.setAttribute("data-race-id", race.id);
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        const h = document.createElement("h3");
+        h.textContent = race.config.name || race.id;
+        meta.appendChild(h);
+        const p = document.createElement("p");
+        const bits = [];
+        if (race.id === state.id) bits.push("Current");
+        if (race.config.date) bits.push(formatDateLabel(race.config.date));
+        const dist = (function () {
+          const d = race.config.distance;
+          if (d !== "custom" && DISTANCE_PRESETS[d]) return DISTANCE_PRESETS[d].label;
+          return (Math.round(Number(race.config.miles) * 1000) / 1000) + " miles";
+        })();
+        bits.push(dist);
+        bits.push((race.roster || []).filter(function (r) { return !r.deleted; }).length + " on roster");
+        bits.push((race.finishes || []).length + " finishes");
+        p.textContent = bits.join(" · ");
+        meta.appendChild(p);
+        card.appendChild(meta);
+        if (race.id === state.id) {
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          badge.textContent = "Current";
+          card.appendChild(badge);
+        }
+        const btns = document.createElement("div");
+        btns.className = "row-btns";
+        if (race.id !== state.id) {
+          const sw = document.createElement("button");
+          sw.type = "button";
+          sw.className = "btn-secondary";
+          sw.textContent = "Switch";
+          sw.setAttribute("data-testid", "race-switch");
+          sw.addEventListener("click", function () { switchRace(race.id); });
+          btns.appendChild(sw);
+        }
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn-danger";
+        del.textContent = "Delete";
+        del.setAttribute("data-testid", "race-delete");
+        del.addEventListener("click", function () { deleteRace(race.id); });
+        btns.appendChild(del);
+        card.appendChild(btns);
+        list.appendChild(card);
+      });
+    }
+
+    function persistConfigFromForm() {
+      const nameEl = document.getElementById("race-name-input");
+      const dateEl = document.getElementById("race-date-input");
+      const bibEl = document.getElementById("race-bib-start");
+      const milesEl = document.getElementById("race-miles-input");
+      if (!nameEl) return;
+      state.config.name = String(nameEl.value || "").trim().slice(0, 80) || "Untitled race";
+      state.config.date = dateEl.value || "";
+      let bib = parseInt(bibEl.value, 10);
+      if (!isFinite(bib) || bib < 1) bib = 1;
+      state.config.bibStart = bib;
+      if (state.config.distance === "custom") {
+        let miles = Number(milesEl.value);
+        if (!isFinite(miles) || miles <= 0) miles = DEFAULT_MILES;
+        state.config.miles = miles;
+      } else if (DISTANCE_PRESETS[state.config.distance]) {
+        state.config.miles = DISTANCE_PRESETS[state.config.distance].miles;
+      }
+      state.config = normalizeConfig(state.config);
+      const auto = document.getElementById("auto-bib-start");
+      if (auto) auto.value = String(state.config.bibStart);
+      save();
+      renderRaceChrome();
+      renderRaces();
+      if (currentTab === "results") renderResults();
+    }
+
+    function setDistance(kind) {
+      state.config.distance = kind;
+      if (kind !== "custom" && DISTANCE_PRESETS[kind]) state.config.miles = DISTANCE_PRESETS[kind].miles;
+      else if (kind === "custom") persistConfigFromForm();
+      state.config = normalizeConfig(state.config);
+      save();
+      render();
+    }
+
+    function switchRace(id, opts) {
+      opts = opts || {};
+      if (!store.races[id] || id === state.id) return;
+      const go = function () {
+        save();
+        store.currentRaceId = id;
+        assigningId = null;
+        bibBuffer = "";
+        attachState();
+        updateAddressBar();
+        save();
+        render();
+        updateSyncUi();
+        if (isRunning()) requestWakeLock();
+        else releaseWakeLock();
+        startSyncLoop(true);
+        setStatus("Switched to " + (state.config.name || "race") + ".", "ok");
+      };
+      if (opts.silent) { go(); return; }
+      if (isRunning()) {
+        const from = state.config.name;
+        openModal({
+          title: "Switch races?",
+          body: "<p>The clock is still running on <strong>" + escapeHtml(from) + "</strong>. It will keep ticking there, and you can come back to it.</p>",
+          okText: "Switch races",
+          onOK: go
+        });
+        return;
+      }
+      go();
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) {
+        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch];
+      });
+    }
+
+    function createRaceFromModal() {
+      openModal({
+        title: "New race",
+        body: '<label>Name<input type="text" id="new-race-name" data-testid="new-race-name" maxlength="80" placeholder="Turkey Trot 2027" autocomplete="off"></label><label style="margin-top:8px;display:flex;flex-direction:column;gap:4px;font-weight:700">Date (optional)<input type="date" id="new-race-date" data-testid="new-race-date"></label><p class="help" style="margin-top:8px">Distance defaults to 5K. You can change it after you create the race.</p>',
+        okText: "Create race",
+        onOK: function () {
+          const name = String((document.getElementById("new-race-name") || {}).value || "").trim().slice(0, 80);
+          if (!name) {
+            setStatus("Give the race a name.", "err");
+            const el = document.getElementById("new-race-name");
+            if (el) el.focus();
+            return false;
+          }
+          const date = (document.getElementById("new-race-date") || {}).value || "";
+          const id = newRaceId(name);
+          store.races[id] = emptyRace(id, defaultConfig({ name: name, date: date }));
+          save();
+          switchRace(id, { silent: true });
+          setStatus("Created " + name + ".", "ok");
+        }
+      });
+    }
+
+    function deleteRace(id) {
+      const race = store.races[id];
+      if (!race) return;
+      const names = Object.keys(store.races);
+      if (names.length <= 1) {
+        setStatus("Keep at least one race. Create a new one first if you want to replace this one.", "err");
+        return;
+      }
+      openModal({
+        title: "Delete this race?",
+        body: "<p>This removes <strong>" + escapeHtml(race.config.name || id) + "</strong> and its finish times from this device. The shared roster on the server is not deleted.</p><p>Type <strong>DELETE</strong> to confirm.</p><input type=\"text\" id=\"delete-confirm\" data-testid=\"delete-confirm\" data-confirm=\"1\" maxlength=\"10\" autocomplete=\"off\" autocapitalize=\"characters\" aria-label=\"Type DELETE to confirm\">",
+        okText: "Delete race",
+        danger: true,
+        onOK: function () {
+          const input = document.getElementById("delete-confirm");
+          const v = input ? String(input.value || "").trim().toUpperCase() : "";
+          if (v !== "DELETE") {
+            setStatus("Type DELETE to confirm.", "err");
+            if (input) input.focus();
+            return false;
+          }
+          const wasCurrent = state.id === id;
+          delete store.races[id];
+          if (wasCurrent) {
+            const next = store.races[LEGACY_RACE_ID] ? LEGACY_RACE_ID : Object.keys(store.races)[0];
+            store.currentRaceId = next;
+            assigningId = null;
+            bibBuffer = "";
+            attachState();
+            updateAddressBar();
+            startSyncLoop(true);
+          }
+          save();
+          render();
+          setStatus("Deleted " + (race.config.name || "race") + " from this device.", "ok");
+        }
+      });
+    }
+
+    function exportRace() {
+      const payload = {
+        type: EXPORT_TYPE,
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        race: {
+          id: state.id,
+          config: state.config,
+          startTs: state.startTs,
+          stoppedAt: state.stoppedAt,
+          pauseTotalMs: state.pauseTotalMs,
+          finishes: state.finishes,
+          roster: state.roster
+        }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = raceIdFromName(state.config.name || state.id) + ".json";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      setStatus("Exported " + (state.config.name || "race") + ".", "ok");
+    }
+
+    function importRaceFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          let raw = null;
+          if (parsed && parsed.type === EXPORT_TYPE && parsed.race) raw = parsed.race;
+          else if (parsed && parsed.config && (parsed.roster || parsed.finishes || parsed.id)) raw = parsed;
+          else throw new Error("unrecognized");
+          let id = String(raw.id || "").trim();
+          if (!RACE_ID_RE.test(id)) id = newRaceId(raw.config && raw.config.name ? raw.config.name : "Imported race");
+          const exists = !!store.races[id];
+          const race = normalizeRace(id, raw);
+          race.id = id;
+          race.needsPush = true;
+          const add = function () {
+            store.races[id] = race;
+            save();
+            switchRace(id, { silent: true });
+            setStatus("Imported " + (race.config.name || "race") + ".", "ok");
+          };
+          if (exists) {
+            openModal({
+              title: "Replace this race?",
+              body: "<p>A race with this id already exists on this device. Replace its local roster, times, and settings with the imported file?</p>",
+              okText: "Replace",
+              danger: true,
+              onOK: add
+            });
+            return;
+          }
+          add();
+        } catch (e) {
+          setStatus("Could not import that file. Use a race JSON export from this timer.", "err");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function bindRaceEvents() {
+      ["race-name-input", "race-date-input", "race-bib-start", "race-miles-input"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("input", persistConfigFromForm);
+        el.addEventListener("change", persistConfigFromForm);
+      });
+      document.getElementById("auto-bib-start").addEventListener("change", function () {
+        let bib = parseInt(this.value, 10);
+        if (!isFinite(bib) || bib < 1) bib = 1;
+        state.config.bibStart = bib;
+        save();
+        if (currentTab === "races") renderRaces();
+      });
+      document.getElementById("distance-chips").addEventListener("click", function (e) {
+        const btn = e.target.closest("button[data-distance]");
+        if (!btn) return;
+        setDistance(btn.getAttribute("data-distance"));
+      });
+      document.getElementById("btn-copy-link").addEventListener("click", function () {
+        const url = shareUrlFor(state.id);
+        const input = document.getElementById("race-share-url");
+        input.value = url;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () {
+            setStatus("Coordinator link copied.", "ok");
+          }).catch(function () {
+            input.select();
+            setStatus("Copy the coordinator link from the box.", "");
+          });
+        } else {
+          input.select();
+          setStatus("Copy the coordinator link from the box.", "");
+        }
+      });
+      document.getElementById("btn-export-race").addEventListener("click", exportRace);
+      document.getElementById("btn-import-race").addEventListener("click", function () {
+        document.getElementById("race-import-file").click();
+      });
+      document.getElementById("race-import-file").addEventListener("change", function () {
+        const file = this.files && this.files[0];
+        this.value = "";
+        importRaceFile(file);
+      });
+      document.getElementById("btn-new-race").addEventListener("click", createRaceFromModal);
+    }
+
     function bindEvents() {
       document.querySelectorAll("nav.tabs button").forEach((b) => {
         b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
       });
       document.getElementById("btn-start").addEventListener("click", startRace);
-      document.getElementById("btn-reset").addEventListener("click", resetRace);
+      document.getElementById("btn-stop").addEventListener("click", stopRace);
+      document.getElementById("btn-resume").addEventListener("click", resumeRace);
+      document.getElementById("btn-resume-stopped").addEventListener("click", resumeFromStopped);
+      document.getElementById("btn-clear").addEventListener("click", clearFinishTimes);
+      bindRaceEvents();
       document.querySelectorAll(".key[data-digit]").forEach((b) => {
         b.addEventListener("click", function () { pressDigit(b.getAttribute("data-digit")); });
       });
@@ -2020,7 +2743,7 @@
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "visible") {
           renderClock();
-          if (state.startTs) requestWakeLock();
+          if (isRunning()) requestWakeLock();
         }
       });
       window.addEventListener("beforeunload", function (e) {
@@ -2033,7 +2756,6 @@
 
     const SYNC_API = "https://marlbank-turkey-trot-api.useful-plays.workers.dev/roster";
     const CODE_KEY = "marlbank-turkey-trot-race-code";
-    const SYNC_META_KEY = "marlbank-turkey-trot-sync-meta";
     let needsPush = false;
     let syncInFlight = false;
     let pullTimer = null;
@@ -2041,11 +2763,7 @@
     let lastSyncedAt = null;
     let lastSyncError = null;
     let syncState = "idle";
-
-    try {
-      const meta = JSON.parse(localStorage.getItem(SYNC_META_KEY) || "null");
-      if (meta && meta.lastSyncedAt) lastSyncedAt = meta.lastSyncedAt;
-    } catch (e) {}
+    let syncGeneration = 0;
 
     function forgetStoredCode() {
       try { localStorage.removeItem(CODE_KEY); }
@@ -2053,8 +2771,16 @@
     }
 
     function rememberSyncMeta() {
-      try { localStorage.setItem(SYNC_META_KEY, JSON.stringify({ lastSyncedAt: lastSyncedAt })); }
-      catch (e) {}
+      if (state) {
+        state.lastSyncedAt = lastSyncedAt;
+        state.needsPush = !!needsPush;
+      }
+      save();
+    }
+
+    function syncUrl() {
+      const id = store.currentRaceId || LEGACY_RACE_ID;
+      return SYNC_API + "?race=" + encodeURIComponent(id);
     }
 
     function touchRunner(r) {
@@ -2084,12 +2810,12 @@
     }
 
     async function apiGet() {
-      const res = await fetch(SYNC_API, { method: "GET", headers: authHeaders(), cache: "no-store" });
+      const res = await fetch(syncUrl(), { method: "GET", headers: authHeaders(), cache: "no-store" });
       return res;
     }
 
     async function apiPost(runners) {
-      const res = await fetch(SYNC_API, {
+      const res = await fetch(syncUrl(), {
         method: "POST",
         headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
         body: JSON.stringify({ runners: runners }),
@@ -2127,6 +2853,8 @@
     async function syncOnce(opts) {
       opts = opts || {};
       if (syncInFlight) return;
+      const gen = syncGeneration;
+      const raceId = store.currentRaceId;
       syncInFlight = true;
       if (opts.push || needsPush) syncState = "pending";
       else syncState = "online";
@@ -2135,6 +2863,7 @@
         const got = await apiGet();
         if (!got.ok) throw new Error("http " + got.status);
         const data = await got.json();
+        if (gen !== syncGeneration || store.currentRaceId !== raceId) return;
         const incoming = Array.isArray(data.runners) ? data.runners : [];
         lastSyncError = null;
         if (serverIsEmpty(incoming) && hasLiveData()) needsPush = true;
@@ -2145,19 +2874,22 @@
           const posted = await apiPost(payloadRunners());
           if (!posted.ok) throw new Error("http " + posted.status);
           const back = await posted.json();
+          if (gen !== syncGeneration || store.currentRaceId !== raceId) return;
           mergeRunners(Array.isArray(back.runners) ? back.runners : []);
           needsPush = false;
           save();
           refreshRosterViews();
         }
+        if (gen !== syncGeneration || store.currentRaceId !== raceId) return;
         lastSyncedAt = Date.now();
         rememberSyncMeta();
         syncState = "online";
       } catch (e) {
+        if (gen !== syncGeneration || store.currentRaceId !== raceId) return;
         syncState = "offline";
         lastSyncError = "network";
       } finally {
-        syncInFlight = false;
+        if (gen === syncGeneration) syncInFlight = false;
         updateSyncUi();
       }
     }
@@ -2177,6 +2909,8 @@
 
     function startSyncLoop(immediate) {
       stopSyncLoop();
+      syncGeneration += 1;
+      syncInFlight = false;
       if (immediate) syncOnce({ push: needsPush });
       pullTimer = setInterval(function () { syncOnce({}); }, 10000);
     }
@@ -2244,15 +2978,16 @@
     }
 
     function init() {
-      state = load();
+      load();
       save();
       bindEvents();
       bindSync();
       forgetStoredCode();
       render();
       updateSyncUi();
-      if (state.startTs) requestWakeLock();
-      if (state.startTs) setStatus("Race restored. Clock is still running from the saved start time.", "ok");
+      if (isRunning()) requestWakeLock();
+      if (isRunning()) setStatus("Race restored. Clock is still running from the saved start time.", "ok");
+      else if (isStopped()) setStatus("Race restored. The clock is stopped at " + formatTime(elapsedNow()) + ".", "ok");
       startSyncLoop(true);
     }
 
